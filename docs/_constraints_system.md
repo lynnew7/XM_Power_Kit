@@ -1,0 +1,55 @@
+# 系统级硬约束汇总
+
+> 汇总文档 | 最后核对：`bd51f29`
+
+本文件把"改错了会静默出事、且编译器不会报错"的约束集中在这里，每条都给出可核对的 `文件:行号`。逐组件细节见各组件文档。
+
+## 一、用户参数与 bootloader（最高优先级）
+
+1. **参数结构体布局必须与 bootloader 默认值镜像逐项一致**：`UserParamType_t`（`UserCode/Manager/UserDefineManage.h:98`）的字段顺序、`UserParamType_e` 枚举（`UserDefineManage.h:8`）顺序、`param_desc_table[]`（`UserCode/Manager/UserDefineManage.c:105`，**位置初始化、无指定下标**）与 `boot_param_default[248]`（`Bootloader/Inc/boot_param_default.h:19`，`BOOT_PARAM_COUNT 62` / `BOOT_PARAM_BYTES 248`）是同一份数据的四个副本。任一处插项、删项、调序都会让 `0:/uparam.bin` 整体错位，且**没有任何运行期校验**（文件无魔数、无版本号、无 CRC）。
+2. **默认值以 `UserDefineManage.c:16`（`UserParamDefault`）为唯一数据源**，改完必须重跑 `python Bootloader/tools/gen_param_default.py`（脚本头注释 `Bootloader/tools/gen_param_default.py:1`–`28`，输出 `Bootloader/Inc/boot_param_default.h`）。忘记重跑 = 新机/格式化后用旧默认值。
+3. **bootloader 硬编码了 4 个参数下标**：`BOOT_PARAM_SCREEN_BRIGHT = 49`、`BOOT_PARAM_SCREEN_FLIP = 51`、`BOOT_PARAM_SCREEN_ROTATE = 57`、`BOOT_PARAM_SCREEN_MIRROR = 59`（`Bootloader/Inc/boot.h:160`–`163`）。这 4 个参数**在枚举里的位置不能动**，已在 `boot.h` 里按固定下标取值（`Boot_Storage_Param16`，`Bootloader/boot_storage.c:84`）。
+4. **bootloader 绝不覆盖已存在的参数文件**：`Bootloader/boot_storage.c:69`–`76` 只在 `f_stat` 失败（文件缺失）时写入默认值；任何"顺手补写"都会清掉用户校准。
+5. **文件格式固定**：62 × 4 = 248 字节、无头、小端、`int16_t`/`uint16_t` 只占低 2 字节高 2 字节恒 0（`UserDefineManage.c:312`、`353`、`441`）。上位机协议 `CMD_PARAM_SET` 要求长度严格等于 248（`UserCode/Task/APP/SerialCoreTask/SerialCoreTask.c:125`）。
+6. **新增参数只能追加到末尾**：加载时只覆盖 `br/4` 项，其余保留默认值（`UserDefineManage.c:243`–`280`）。中间插入 = 旧文件被误读。
+7. **"恢复校准参数"的边界写死为 `DMM_Res_R2K`**（`UserDefineManage.c:178` `PARAM_LAST_CALIBRATION`）；新校准参数必须放在它之前。
+8. **参数模块禁用 `Flash_MutexHandle`**：`UserDefineManage.c:187`–`189` 明确说明 `diskio.c` 内部会获取非递归的 `Flash_Mutex`，外层再拿必然自锁；本模块使用私有 `Param_Mutex`（`UserDefineManage.c:191`）。
+9. **`InitTask` 的 `Sys_Init` 里不能调用 `UserParam_SaveAllValues()`**：`UserDefineManage.c:224`–`282` 的加载与 `OtaService.c:240`–`243` 的告诫——加载前 `UserParam` 还是全 0，保存会把文件清零。
+
+## 二、启动顺序与 OTA
+
+10. **`SCB->VTOR = 0x08010000U` 必须在 `HAL_Init()` 之前**（`Core/Src/main.c:84`–`86`），因为 `HAL_Init` 会启用 TIM6 中断；应用区从 `0x8010000` 起、448 KB（`STM32F407xx_FLASH.ld:57`–`61`）。
+11. **`Ota_BootConfirm()` 必须在 `f_mount` 成功之后、任何其它 Flash/文件写之前**执行（`UserCode/Task/InitTask.c:164`–`166`）。晚于其它写操作时掉电会被算作启动失败，累计 3 次自动回滚。
+12. **任务必须在 `osKernelStart()` 之前全部创建**（`Core/Src/main.c:127` → `Core/Src/freertos.c:277`）；`LcdDraw_InitPool()` 也在这里（`Core/Src/freertos.c:332` 注释"必须在 `osKernelStart()` 之前完成"）。
+13. **失败即红屏**：FLASH 与 FATFS 都失败时整屏 `0xf806`（`InitTask.c:74`），因为字库不可用，后续任何 `GFX_DrawString` 都没有意义。
+
+## 三、内存预算（STM32F407VE：Flash 512 KB / SRAM 128 KB / CCMRAM 64 KB）
+
+14. **应用区 448 KB**（`STM32F407xx_FLASH.ld:61`）、**SRAM 128 KB**（`:57`）、**CCMRAM 64 KB**（`:58`）。
+15. **RTOS 堆只有 32768 字节**（`Core/Inc/FreeRTOSConfig.h:77`），`ucHeap` 被刻意放进 `0x10000000` 的 `.ccmram_rtos` 段（`Core/Src/freertos.c:50`、`STM32F407xx_FLASH.ld:155`）。14 个任务的栈合计约 23264 字节（见 [os_handles](UserCode/os_handles.md)），加 TCB/队列后余量不大。
+16. **`GFX_DrawCommand_t` / `refresh_msg_t` 是刻意压缩的结构**：坐标打包 `(x<<16)|y`、`param1/param2` 被 6 种图元复用（`UserCode/Task/UserTask.h:72`–`93`）；绘图走 16 块静态池（`UserCode/Drivers/TFT_LCD/lcd_draw_api.c:17`），不再逐条 `pvPortMalloc`。
+17. **全工程禁用 `printf` 的 `%f`**：`CMakeLists.txt:119`–`121` 已移除 `-u _printf_float`，统一走 `UserCode/Utils/format.h`（定点格式化），否则约 4 KB Flash 直接消失。
+18. **栈溢出钩子只闪 LED**：`configCHECK_FOR_STACK_OVERFLOW = 2`（`Core/Inc/FreeRTOSConfig.h:84`），钩子在 `Core/Src/freertos.c:258`，用 `SysLed`（PC0）100 ms 闪，**不会复位**——看到慢闪灯就是栈溢出。
+
+## 四、并发与外设
+
+19. **`Start_InitTask` 的优先级是 `osPriorityRealtime7`**（`Core/Src/freertos.c:64`–`68`）；`SerialCoreTask` 是 `Realtime1`（`freertos.c:155`–`159`）；`LcdFlushTask` 是 `High1`（`freertos.c:78`–`82`）——渲染必须高于所有 APP，否则界面被拖死。
+20. **`LcdFlushTask` 是唯一的屏幕输出者**：任何页面都只能通过 `lcd_draw_*`（`UserCode/Task/LcdFlushTask.c:27`–`31`），不能直接写 ST7789；`DRAW_DATA` 的完成信号 `DrawData_Done_SemHandle` 是计数 1、初值 0（`LcdFlushTask.c:41`–`43`），生产者必须"先清后等"（`lcd_draw_api.c:195`、`209`）。
+21. **I2C1 一把锁管两个器件**：INA226 与 TMP102 合并为一次 `osMutexAcquire`/`Release`（`UserCode/Task/SensorTask.c:66`–`78`）；INA226 的电压/电流**必须两次事务**（`SensorTask.c:69`）。
+22. **PWM 占空比必须按 `ARR` 现算**：`PWM_SetDuty` 用 `(arr+1)*percent/100`（`UserCode/Manager/SwitchManager.c:11`–`17`），头文件明令禁止硬编码 4999（`SwitchManager.h:27`–`28`）；TIM1 CH2 = 背光、CH3 = 风扇，必须在 InitTask 里 `HAL_TIM_PWM_Start`（`InitTask.c:143`、`146`）。
+23. **背光渐变服务在中断上下文**：`PWM_BrightnessService()` 由 TIM6 1 ms 回调调用（`Core/Src/main.c:207`–`211`），只能写静态变量与 CCR，禁止阻塞 API。蜂鸣器 CCR 必须是 `(volume-1)/2`，否则 0 体积会得 32767、三极管常通（`InitTask.c:212`–`224`）。
+24. **`DMM_Switch_Mode` 内含两段 `osDelay(20)`**（`SwitchManager.c:139`、`166`）：不能在中断里、也不能在持锁区间调用；档位切换必须先全部回到 OffState。
+25. **`OSC_Magnify_Ctrl` 必须先清 PC13/14/15 三位再置位**（`SwitchManager.c:78`）；三位编码是模拟开关真值表，不是二进制权重（`SwitchManager.c:81`–`110`）。
+26. **`DpsDc_ON()` 低电平有效、`DpsGnd_ON()` 高电平有效**（`SwitchManager.h:11`–`15`）；`DMM_Switch_Mode` 里同引脚的 OffState 与宏语义相反（`SwitchManager.c:127`）。
+
+## 五、枚举与下标耦合
+
+27. **`APP_CAL` 必须是 `AppListType` 最后一项**（`UserTask.h:115`），`APP_NONE` 必须为 0；`PageSelectTask.c:53` 用 `TargetApp > APP_CAL` 校验越界。
+28. **`MainPageCursor_e` 与 `CAL_AppPage_t` 靠 "+1" 对应**：`CAL_current_page = cursor + 1`（`UserCode/Task/APP/CalibrateTask.c:137`），两个枚举顺序必须一一对应。
+29. **`LcdFlushType` 枚举值即协议**：`lcd_draw_api` 按值发送、`LcdFlushTask.c:59` 按值分派，两端必须同步。
+
+## 六、休眠与显示语义
+
+30. **`Screen_ShowFlip` 是反语义**：0 = 发 `0x21` 开反色、1 = `0x20` 关（`InitTask.c:229`–`233`，与 `Bootloader/Inc/boot.h:161` 的注释一致）。
+31. **休眠以 1 ms tick 计**（`configTICK_RATE_HZ = 1000`，`Core/Inc/FreeRTOSConfig.h:74`）；`Screen_Sleeptime == 0` 表示关闭休眠（`SensorTask.c:141`）；改完休眠时间必须调 `Sensor_ResetIdleTimer()`（`gui_settings.c:215`）。
+32. **风扇回差 2 ℃、满速至少比启转高 5 ℃**（`SensorTask.c:89`–`103`），否则会每秒启停或除零。

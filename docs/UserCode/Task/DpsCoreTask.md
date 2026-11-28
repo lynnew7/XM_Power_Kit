@@ -1,0 +1,231 @@
+# DpsCoreTask（APP/DpsCoreTask.c / UserTask.h 中的 DPS 声明）
+
+> 组件文档 | 代码行数：1903 | 最后核对：`bd51f29`
+
+## 一、总作用
+
+它是数控电源 APP 的任务主体：一个 10ms 周期的 `DpsCoreTask` 负责页面/按键/UI 刷新、输出开关、能量与运行时间，并**挂起/恢复**另一个 1ms 周期的 `PIDTask`。
+`PIDTask` 是唯一的闭环执行者——先调 [DpsSafety](DpsSafety.md) 判保护，再调 [PID](../Algorithm/PID.md) 算 DAC，最后在 `IIC3_MutexHandle` 保护下写 MCP4725。
+ADC 中断（TIM8 TRGO → DMA 环形 128 半字）把原始采样换算成 `Voltage/Voltage_PID/Current/Current_PID/Power/energy` 全局量，同时把 38ms 一点喂给 [DpsGraph](DpsGraph.md) 的趋势缓冲。
+本文件只被 PageSelectTask 通过 `Suspend_DpsCoreTask`/`Resume_DpsCoreTask` 启停（`PageSelectTask.c:75/89`），CPU 侧的线程句柄在 `Core/Src/freertos.c:352/358` 创建。
+
+## 二、对外接口
+
+### 2.1 跨文件可见的全局变量（AI 改参数时最容易踩到）
+
+| 符号 | 类型 | 定义位置 | 谁写 / 谁读 |
+|---|---|---|---|
+| `IsPowerOn` | `volatile bool` | `DpsCoreTask.c:184` | 写：`Dps_TurnOutputOn/Off`、`dps_main_page_handler`（切 APP）、`dps_graph_handler`；**校准** `DPS_Calibrate.c:346/358/389/526/661` 也直接改写。读：PIDTask 主循环门控、ADC 回调（能量累计、电流零点补偿）、多处 UI |
+| `PowerMode` | `volatile bool` | `DpsCoreTask.c:167`（声明在 `UserTask.h:132`） | **唯一写者是 PID.c**（`PID.c:73/148/165/179`）；本文件只读它画 CV/CC 按钮与曲线页状态栏。`false`=CV，`true`=CC |
+| `Voltage` / `Voltage_PID` | `volatile float` | `DpsCoreTask.c:196-197` | 写：ADC 回调（α=0.02 / α=0.2 两套 IIR）。读：UI、DpsGraph 采样、`DpsSafety_Update`/`PID_Calculate` 用 `_PID` 版 |
+| `Current` / `Current_PID` | `volatile float` | `DpsCoreTask.c:198-199` | 同上；`Current` 另有"<0.01A 归零"处理，`Current_PID` **不归零** |
+| `Power` | `volatile float` | `DpsCoreTask.c:200` | ADC 回调里 `Voltage * Current` |
+| `energy` | `volatile double` | `DpsCoreTask.c:201` | ADC 回调累加（Wh）；任务侧**只能**经 `DPS_GetEnergy()` 读 |
+| `energy_dt_hour` | `double` | `DpsCoreTask.c:207` | `DPS_UpdateEnergyPeriod` 按 TIM8 实际 PSC/ARR 刷新 |
+| `running_time` | `uint32_t` | `DpsCoreTask.c:224` | 主界面刷新每秒 +1（仅 `IsPowerOn`） |
+| `Flush_OutputData` | `bool` | `DpsCoreTask.c:183` | 快速设置页遮挡主界面数值时置 `false`，返回后置 `true` |
+| `dps_adc_raw_buf[128]` | `volatile uint16_t` | `DpsCoreTask.c:189` | DMA 环形缓冲；偶数列=电压（ADC 通道 9/PB0），奇数列=电流（通道 8/PB1） |
+| `InputMsg`/`TempMsg`/`VoltageMsg`/…/`set1..set5` | `char[]` | `DpsCoreTask.c:170-181` | 显示格式化缓存，只在本文件用 |
+| `DPS_Keymsg` | `KeyEventMsg_t` | `DpsCoreTask.c:230` | 从 `KeyEventQueueHandle` 取出的按键事件 |
+| `current_page` / `previous_page` | 枚举（文件内类型） | `DpsCoreTask.c:164-165` | 页面状态机游标 |
+
+> 注意：`current_page`/`previous_page` 的类型 `DPS_AppPage_t` 和 `main_page_cursor_current` 等定义在本 .c 内，其它文件不可见。
+
+### 2.2 函数接口
+
+| 符号 | 类型 | 声明位置 | 说明 |
+|---|---|---|---|
+| `Suspend_DpsCoreTask` | 函数 | `UserTask.h:134` | 关输出 → 撤 ADC → 依次挂起 PIDTask / IndevDetectTask / 本任务 |
+| `Resume_DpsCoreTask` | 函数 | `UserTask.h:135` | 复位状态、`PID_Init`、默认 5V/2A、重配 ADC/TIM8，再逆序恢复两个任务 |
+| `Start_DpsCoreTask` | 函数 | `DpsCoreTask.c:880` | 10ms 主循环入口（freertos.c 创建） |
+| `Start_PIDTask` | 函数 | `DpsCoreTask.c:1599` | 1ms 保护+PID+DAC 入口（freertos.c 创建） |
+| `CB_DPS_ADC_ConvCpltCallback` | 函数 | `DpsCoreTask.c:561` | ADC 转换完成回调（注册于 `Resume_DpsCoreTask`） |
+| `DPS_ADC_Init` / `DPS_ADC_DeInit` | 函数 | `DpsCoreTask.c:1411`/`1481` | ADC1+DMA2_Stream4 配置/释放 |
+| `DPS_GetEnergy` | 函数 | `DpsCoreTask.c:214` | 关中断读 `double energy`，避免 64 位撕裂 |
+| `DPS_Cal_CaptureStart` / `DPS_Cal_CaptureStop` | 函数 | `DpsCoreTask.c:531`/`544` | 校准用原始计数累加（供电流零点扫描拟合） |
+| `DPS_UpdateEnergyPeriod` | 函数 | `DpsCoreTask.c:511` | 按 TIM8 的 PSC/ARR/APB2 分频刷新能量步长 |
+| `formatFloatMessage` / `formatTempMessage` / `formatOutputMessage` | 函数 | `DpsCoreTask.c:454`/`470`/`483` | 定点格式化（全工程禁 `printf("%f")`） |
+
+## 三、函数表
+
+### 3.1 格式化工具
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `void formatFloatMessage(float, float, char *)` | `DpsCoreTask.c:454` | `"VV.AAA V I.IIIA"`（各 3 位小数后接单位），用于状态栏与快速设置项 |
+| `void formatTempMessage(float, char *)` | `DpsCoreTask.c:470` | `"XX.XC"` |
+| `void formatOutputMessage(float, char *)` | `DpsCoreTask.c:483` | 4 位定点纯数字，用于大字号 V/A/W |
+| `static void formatGraphValue(float, char, char *)` | `DpsCoreTask.c:496` | 曲线页实测值 `4 位 + 单位` |
+
+### 3.2 采集与能量
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `static void DPS_UpdateEnergyPeriod(void)` | `DpsCoreTask.c:511` | 读 `htim8.Instance->PSC/ARR`（**读寄存器而非 Init 结构体**，因为运行期被 `__HAL_TIM_SET_xxx` 改写），按 APB2 分频算 tim_clk，算 `energy_dt_hour = PSC×ARR/tim_clk × 64 / 3600` |
+| `void DPS_Cal_CaptureStart(void)` | `DpsCoreTask.c:531` | 清零 `cal_sum_v/cal_sum_i/cal_n`，置 `cal_capture=1`；累加在 ADC 回调里做，天然与 ISR 同步 |
+| `void DPS_Cal_CaptureStop(uint16_t *raw_v, uint16_t *raw_i, uint32_t *n)` | `DpsCoreTask.c:544` | 清标志后返回均值（**未加偏移、未做零点补偿**的原始计数）与回调次数 |
+| `void CB_DPS_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc)` | `DpsCoreTask.c:561` | 见 3.2.1，整个数据流的核心 |
+| `void DPS_ADC_Init(void)` | `DpsCoreTask.c:1411` | ADC1：PCLK/2、12 位、扫描、T8_TRGO 上升沿触发、2 通道、DMA 连续请求；通道 9(PB0)/8(PB1) 采样 144 周期；DMA2_Stream4/Channel0、半字、环形、高优先级 |
+| `void DPS_ADC_DeInit(void)` | `DpsCoreTask.c:1481` | 停 ADC/DMA，`HAL_DMA_PollForTransfer` 100ms 等完成，再关时钟、释放 PB0/PB1 |
+
+#### 3.2.1 ADC 回调（`DpsCoreTask.c:561`~642）
+
+1. 只在 `hadc->Instance == ADC1` 时处理；先 `AdcTim_OFF()` 停触发源，处理完 `AdcTim_ON()`（**回调本身就是"关中断长时间计算"的临界区**）。
+2. 累加 `dps_adc_raw_buf[2i]`（电压）与 `[2i+1]`（电流），64 对后右移 6 位取均值；`cal_capture` 时累加到校准计数。
+3. 电压：`+DPS_Voltage_Original` → 钳 0..4095（**超量程按满量程而不是回 0**，否则过压会被当 0V）→ `×3.3/4096×DPS_Voltage_Factor`。
+4. 电流：`+DPS_Current_Original`；**仅当 `IsPowerOn`** 时再减 `DPS_Current_Zero_K × raw_voltage + DPS_Current_Zero_B`（四舍五入到整数计数）→ 钳 0..4095 → `×3.3/4096×DPS_Current_Factor`。
+5. 两套一阶 IIR：显示 α=0.02、PID α=0.2，得到 `Voltage/Current/Voltage_PID/Current_PID`；`Current < 0.01A` 归零；`Power = Voltage × Current`。
+6. `IsPowerOn` 时 `energy += (double)Power × energy_dt_hour`。
+
+### 3.3 输出开关与保护提示
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `static void Dps_ResetOutputAndWriteDac(void)` | `DpsCoreTask.c:649` | `PID_ResetOutput()` 后，在 `IIC3_MutexHandle` 内 `MCP4725_WriteFast(&hmcp4725_DC, pid_controller.current_dac)`，保证开输出前 DAC 已落到目标电压位置 |
+| `static void Dps_TurnOutputOn(void)` | `DpsCoreTask.c:665` | 顺序：`IsPowerOn=true` → `DpsSafety_Reset()` → 复位 PID 并写 DAC → `DpsPower_ON()` → 10ms → `DpsRelease_OFF()` → `DpsGnd_ON()` → `DpsDc_ON()` |
+| `static void Dps_TurnOutputOff(void)` | `DpsCoreTask.c:681` | 顺序：`IsPowerOn=false` → `DpsSafety_Disarm()` → `DpsPower_OFF()` → `DpsRelease_ON()`（泄放）→ 80ms → `DpsDc_OFF()` → `DpsGnd_OFF()` |
+| `static void Dps_DrawProtectDialog(void)` | `DpsCoreTask.c:696` | 在 y 146..206 画通栏红条：第一行"OVP/OCP/SCP + OUTPUT OFF"，第二行"SET CLEAR"；先补一条 y144..145 的清底避免"快速设置"按钮残边 |
+
+### 3.4 数位编辑与快速设置
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `static void digit_page_handler(KeyEventMsg_t, const DigitEditContext_t *)` | `DpsCoreTask.c:733` | 电压/电流共用的数位编辑：UP/左按切换高位、DOWN/右按切低位（循环）、编码器左右 ±`0.01×pow10[数位]`（钳 1..36V / 0.1..10A）、SET 回原页并清下划线。**旋转时先直接写 `*ctx->pTarget`，再调 `SetTargetVoltage/SetTargetCurrent`** |
+| `void volt_digit_handler(KeyEventMsg_t)` | `DpsCoreTask.c:832` | 按 `previous_page` 选主界面或曲线页的电压上下文 |
+| `void curr_digit_handler(KeyEventMsg_t)` | `DpsCoreTask.c:842` | 同上，电流上下文 |
+| `static void apply_quick_set_by_index(uint8_t index)` | `DpsCoreTask.c:853` | `switch` 0..4 → `SetTargetVoltage(UserParam.DPS_Fs_Voltage_N)` + `SetTargetCurrent(UserParam.DPS_Fs_Current_N)`。默认值：4.2V/1A、5V/2A、12V/3A、24V/3A、**36V/10A** |
+
+### 3.5 任务主循环
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `void Start_DpsCoreTask(void *argument)` | `DpsCoreTask.c:880` | 启动即 `osThreadSuspend(DpsCoreTaskHandle)` 自挂起；10ms 循环内依次：①跳闸请求处理（`dps_fault_request`）②故障提示挂着时只接受 SET/编码器单击清除 ③按节拍采样曲线 ④取按键队列分发 `page_handlers[current_page]` ⑤`page_refreshers[current_page]()` ⑥`osDelay(10)` |
+| `void Start_PIDTask(void *argument)` | `DpsCoreTask.c:1599` | 启动即自挂起；1ms 循环：`IsPowerOn` 时先 `DpsSafety_Update(Voltage_PID, Current_PID, Target_Voltage, Target_Current, PowerMode, true)`，非 NONE 就 `IsPowerOn=false; DpsPower_OFF(); dps_fault_request=1` 并立刻 continue（**不在控制节拍里 osDelay 泄放**）；否则 `PID_Calculate` → 码值变化或失效标志时加锁写 MCP4725，成功后清 `pid_dac_force_write` |
+
+### 3.6 绘制
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `static void DrawBar(BarCtx_t *, float value)` | `DpsCoreTask.c:952` | 通用进度条：像素数不变直接返回；减少时先刷底色再画；`last_px` 记录上次宽度。**重画整个轨道后必须手动把 `last_px` 清 0 才会重绘填充** |
+| `static void DrawDpsMainBasicElement(void)` | `DpsCoreTask.c:976` | 主界面全静态框架 + 当前值：三段背景、状态栏三个胶囊、大字号 V/A/W、两条进度条与设定值、开关键（按 `IsPowerOn` 配色）、CV/CC 键（按 `PowerMode`）、快速设置键、光标焦点框、时间/能量；最后把 5 个影子串置空强制下一帧刷新，并同步 `PowerMode_last` |
+| `static void DrawQuickSetPage(void)` | `DpsCoreTask.c:1070` | 左半屏画 5 个快速设置项（`items[]` 表驱动，第 1 项默认高亮；**注意实际高亮固定为 `i==0`**） |
+| `static void DrawGraphPowerChip(void)` | `DpsCoreTask.c:1653` | 曲线页状态栏右侧 ON/OFF + CV/CC，仅在 `graph_chip_on/mode` 变化时重画 |
+| `static void DrawDpsGraphPage(void)` | `DpsCoreTask.c:1695` | 曲线页整页：状态栏、实测值、设定值+双进度条、焦点框，再调 `DpsGraph_DrawChrome()` 并置 `graph_frame_pending=1` |
+
+### 3.7 刷新与页面处理
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `static void UpdateStatusBarInfo(void)` | `DpsCoreTask.c:1126` | 输入电压/电流（`Input_Voltage/Input_Current`）与温度（`DCDC_Temperature`，>60℃ 变橙）只在字符串变化时重画；主界面与曲线页共用 |
+| `static void UpdateLableValues(void)` | `DpsCoreTask.c:1148` | 主界面数值：`Flush_OutputData` 时刷 V/A/W 大字；开输出时刷能量；`PowerMode` 变化时重画 CV/CC 键 |
+| `void dps_main_page_handler(KeyEventMsg_t)` | `DpsCoreTask.c:1200` | 主界面：光标循环（Voltage→Current→Setting）、SET 进入编辑/快速设置、**长按 SET 开关电源**、长按编码器向 `AppSwitchQueueHandle` 投递 `APP_HOME`、单击 MODE 进曲线页 |
+| `void quick_menu_handler(KeyEventMsg_t)` | `DpsCoreTask.c:1293` | 快速设置菜单：上下切换选项、SET 应用并回主界面（同时恢复主界面数值与进度条、`Flush_OutputData=true`）、长按取消返回 |
+| `void dps_graph_handler(KeyEventMsg_t)` | `DpsCoreTask.c:1750` | 曲线页：焦点只在电压/电流间切、SET 进数位编辑（记住 `previous_page=PAGE_MAIN_GRAPH`）、长按 SET 开关电源、长按编码器切 APP、单击 MODE 回主界面 |
+| `void dps_main_page_refresh_handler(void)` | `DpsCoreTask.c:1821` | 15×10ms=150ms 刷数值；100×10ms=1s 刷运行时间（`running_time++`）与风扇 `Fan_Duty_Cycle` |
+| `void dsp_graph_page_refresh_handler(void)` | `DpsCoreTask.c:1848` | 150ms 刷状态栏与实测值；时间/风扇计时照常推进（**但曲线页不重画时间**）；`graph_frame_pending` 时 `DpsGraph_DrawFrame(Target_Voltage, Target_Current, IsPowerOn)` |
+| `void dps_digit_page_refresh_handler(void)` | `DpsCoreTask.c:1874` | 按 `previous_page` 分派：从曲线页进入编辑就继续刷曲线页，否则刷主界面（**否则主界面大字会盖掉曲线页**） |
+
+### 3.8 挂起 / 恢复
+
+| 函数 | 位置 | 作用 |
+|---|---|---|
+| `void Suspend_DpsCoreTask(void)` | `DpsCoreTask.c:1501` | `DpsSafety_Disarm` → 关主电源 → 释放保护 → 100ms → 关 DC/GND → `DPS_ADC_DeInit` → 挂起 PIDTask / IndevDetectTask / 本任务 |
+| `void Resume_DpsCoreTask(void)` | `DpsCoreTask.c:1529` | 清 UI 与状态变量 → `DpsGraph_Reset` → `PID_Init` + `SetTargetVoltage(5.0f)` + `SetTargetCurrent(2.0f)` → `DpsSafety_Reset` → `DPS_ADC_Init` → 画主界面 → 150ms → 注册回调并 `HAL_ADC_Start_DMA(…,128)` → **TIM8: PSC=0、ARR=2249（≈64kHz 触发，64 对一组 ≈1ms）** → `DPS_UpdateEnergyPeriod` → 逆序恢复本任务 / IndevDetectTask / PIDTask |
+
+## 四、依赖关系
+
+- 依赖：[PID](../Algorithm/PID.md)（`PID_Init`/`PID_ResetOutput`/`PID_Calculate`/`SetTarget*`）、[DpsSafety](DpsSafety.md)、[DpsGraph](DpsGraph.md)、`UserDefineManage`（`UserParam` 全部 DPS 校准/PID/快速设置字段）、`SwitchManager`（`DpsPower_ON/OFF`、`DpsRelease_*`、`DpsDc_*`、`DpsGnd_*`、`AdcTim_ON/OFF`、`MCP4725`）、`lcd_draw_api`/`graphics`/`font`/`format`、`cmsis_os2`
+- 被依赖：`PageSelectTask.c:75/89`（`Suspend/Resume`）、`DPS_Calibrate.c`（`DPS_Cal_CaptureStart/Stop`、`Suspend_DpsCoreTask`、直接改 `IsPowerOn`、`osThreadResume(PIDTaskHandle)`）
+- 同步原语：`IIC3_MutexHandle`（与 PIDTask、校准三条路径串行化 I2C3 上的 MCP4725）、`KeyEventQueueHandle`、`AppSwitchQueueHandle`
+
+### 4.1 任务协作关系（谁创建、谁挂起）
+
+```
+freertos.c:352  osThreadNew(Start_DpsCoreTask)  priority Normal   stack 2048B
+freertos.c:358  osThreadNew(Start_PIDTask)      priority Normal1  stack 1024B   ← 更高优先级
+   ↓ 两个任务第一句都是 osThreadSuspend(自己)
+PageSelectTask → Resume_DpsCoreTask() → … → osThreadResume(DpsCoreTask) / Resume_IndevDetect / osThreadResume(PIDTask)
+PageSelectTask → Suspend_DpsCoreTask()  → osThreadSuspend(PIDTask) / Suspend_IndevDetect / osThreadSuspend(DpsCoreTask)
+```
+
+- `PIDTask` 优先级 `Normal1` 高于 `DpsCoreTask` 的 `Normal`：DAC 调节不会被 UI 阻塞；因此主任务里任何写 `Target_*` 的动作都在下一个 1ms tick 被控制环看到。
+- 保护跳闸**跨任务两段式**：PIDTask 只做 `DpsPower_OFF()` + 置 `dps_fault_request=1`（保证 1ms 节拍不被打断），主任务下一次循环完成关 DC/GND、切页、弹框、长鸣 800ms。
+- 主任务与 PIDTask 共用 I2C3：PIDTask 与 `Dps_ResetOutputAndWriteDac`、校准路径都必须先 `osMutexAcquire(IIC3_MutexHandle, osWaitForever)`。
+
+## 五、约束与陷阱
+
+### 5.1 保护层级（软 vs 硬）
+
+| 层 | 实现 | 阈值 | 动作 | 时延 |
+|---|---|---|---|---|
+| L1 控制软回退 | `PID.c:138` | `目标 + max(0.2V, 5%)` | DAC 拉回 `dac_floor`、退出 CC、清误差 | 1ms 生效，无防抖 |
+| L2 硬切断 | `DpsSafety.c:134` | OVP `目标 + max(0.4V, 8%)` | `DpsPower_OFF` + 置跳闸请求 | 30ms 持续 |
+| L2 硬切断 | 同上 | OCP `目标 + max(0.3A, 10%)` | 同上 | 100ms 持续 |
+| L2 硬切断 | 同上 | SCP：CC 且 `V < 0.9V` | 同上 | 300ms 持续（另加 800ms 上电静默） |
+
+- **L1 必须严格窄于 L2**，否则正常回调还没把电压拉回来就被硬切断（`PID.c:51-53`、`DpsSafety.h:17`）。
+- **L2 应力求在 L3（硬件）之前动作**：本文件没有硬件比较器保护，全部依赖软件；因此 1ms 控制节拍**不能被 UI 或日志阻塞**。
+
+### 5.2 时序
+
+- `Start_PIDTask` 里 DAC 只在**码值变化**或 `pid_dac_force_write != 0` 时才走 I2C（400kHz 下 3 字节约 70µs，每 1ms 无条件写约占 7% CPU）。任何绕过 `PID_Calculate` 直接写 DAC 的路径（校准扫描）结束时必须 `PID_InvalidateDacCache()`。
+- 开输出顺序固定：**先写 DAC 再合闸**（`Dps_TurnOutputOn`），关输出固定：**先断主电源再等 80ms 泄放再断 DC/GND**。两条路径都存在 `osDelay`，只能在任务上下文调用。
+- `Resume_DpsCoreTask` 必须在重画界面之前调 `PID_Init`/`SetTargetVoltage/Current`（`DpsCoreTask.c:1557-1561` 注释），否则界面显示上一次的值。
+- 曲线采样用 `osKernelGetTickCount()` 而不是循环计数（`DpsCoreTask.c:922-929`）：UI 刷新耗时会拖慢循环，用计数会让 10 秒窗口变成十几秒。
+- `SetTargetVoltage` 内含 `osDelay(20)`，编码器每转一格都会阻塞 20ms——不要在 PID 循环里调用它。
+
+### 5.3 中断上下文
+
+- `CB_DPS_ADC_ConvCpltCallback` 跑在 ADC 中断里：只做整数累加与浮点 IIR，**禁止调 `osDelay`/`osMutexAcquire`/任何阻塞 API**，也不写 DAC。
+- 回调首尾 `AdcTim_OFF()/ON()` 保证 DMA 缓冲不会被下一轮覆盖。
+- `energy` 是 `volatile double`，在 ISR 里累加、任务里读 → **必须用 `DPS_GetEnergy()` 短关中断读取**（`DpsCoreTask.c:209-222`）；直接读会有 64 位撕裂。
+- ADC 采样：`DPS_Voltage_Original` 等偏移加完后若超 4095 **按满量程钳位，不能回 0**（`DpsCoreTask.c:582-584`），否则过压被当成 0V，控制环与保护同时失效。
+
+### 5.4 共享全局变量的读写权
+
+- `IsPowerOn`：主任务与校准任务都可能写；PIDTask **只在跳闸时写 `false`**。它不是互斥量保护的，依赖"跳闸后主任务 10ms 内接管"的顺序。校准流程里直接置 `IsPowerOn=true`（`DPS_Calibrate.c:526`）会让 PIDTask 立刻开始控制环——校准期间必须已 `DpsSafety_SetScanMode(true)`。
+- `PowerMode`：**只允许 PID.c 写**。UI 侧（`DrawDpsMainBasicElement`、`UpdateLableValues`、`DrawGraphPowerChip`）只读，用来决定按钮颜色与 CV/CC 字样。
+- `Target_Voltage/Target_Current`：主任务经 `SetTarget*` 写；**`digit_page_handler` 还会先直接写一次 `*ctx->pTarget`**（`DpsCoreTask.c:776/787`），即变量在 `SetTargetVoltage` 限幅之前已被改成新值——若编码器上下限与 `SetTargetVoltage` 不一致，会有一拍的不一致窗口。当前两者都是 1..36V / 0.1..10A，一致。
+- `Voltage_PID/Current_PID`：**给保护与 PID 用的是 α=0.2 的快速值，给 UI/曲线用的是 α=0.02 的慢值**。不要在保护判据里换成 `Voltage/Current`（`Voltage_PID` 比显示值快约 5 倍）。
+- `Current` 有 `<0.01A` 归零，`Current_PID` 没有——CC 判定与 OCP 必须用 `Current_PID`。
+
+### 5.5 能量累计
+
+- **`energy` 必须是 `double`**（`DpsCoreTask.c:202-204`）：5W 负载单次增量约 1.2e-6 Wh，`float` 在累到几 Wh 后步进已大于增量，加法被舍入 → 能量不再增长。
+- 步长 `energy_dt_hour` **不能写死 `MS_TO_HOUR`**：TIM8 实际是 PSC=0、ARR=2249（`DpsCoreTask.c:1577-1578`），64 对采样约 0.857ms 而非 1ms，写死会把能量算高约 17%（`DpsCoreTask.c:506-508` 注释）。
+- `DPS_UpdateEnergyPeriod` **读 `htim8.Instance->PSC/ARR` 寄存器**，不能读 `htim8.Init`（运行期被 `__HAL_TIM_SET_xxx` 改写后不同步）。改 TIM8 时数必须同时改这里的前提。
+
+### 5.6 电流零点补偿
+
+- 前端失调随输出电压线性上升（≈2mA/V），由校准页"电流原点"扫描拟合出 `DPS_Current_Zero_K`（计数/V）/`_B`（计数），默认 K=B=0 即**出厂不做补偿**。
+- **必须先补偿再做 IIR**（`DpsCoreTask.c:591`），否则 `Current_PID` 带假电流，高压下 CC 环误判。
+- **只在 `IsPowerOn` 时补偿**（`DpsCoreTask.c:597-600`）：输出关闭时采样电阻共模为 0V，固定失调已由 `DPS_Current_Original` 校准掉；若关输出仍套拟合线，会把截距 B 再加一遍，把零点推偏约 1 计数（≈3.2mA）。
+- 补偿量按 **`raw_voltage`（已乘 `DPS_Voltage_Factor` 的实际电压）** 计算，K 的量纲是"计数/V"，不是"计数/LSB"。
+- 粗偏移 `DPS_Current_Original` 为 0 时说明该板没跑过"电流零点"校准（`gui_diag.c:67` 用 `UserParam_IsDefault` 检测）。
+
+### 5.7 快速设置与显示缓存
+
+- 5 组快速设置**只存电压/电流**，默认 4.2V/1A、5V/2A、12V/3A、24V/3A、36V/10A；应用时先 `SetTargetVoltage` 再 `SetTargetCurrent`，两次调用各有 `osDelay(20)`。
+- 主界面数值是"影子串比较"式刷新（`last_VoltageMsg` 等），**任何整屏重画后必须把影子串置空**，否则数值不再更新（`DrawDpsMainBasicElement` 末尾、`DrawDpsGraphPage` 开头都有这段）。
+- `DrawBar` 的 `last_px` 防抖：重画轨道底色后必须手动 `last_px = 0`（`volt_bar_main.last_px = 0` 等），否则填充条停在旧位置。
+
+### 5.8 内存与体积
+
+- 线程栈：`DpsCoreTask` 512×4=2048B（`freertos.c:101`）、`PIDTask` 256×4=1024B（`freertos.c:114`）。采样缓冲（3.2KB）与块缓冲（2KB）都在 DpsGraph 里做成 `static`，**故意不放在任务栈上**；`PIDTask` 只有 1KB 栈，任何新增“大局部数组”的调用（格式化临时缓冲、I2C 打包缓冲）都要按 1KB 预算重新核算。
+- `PIDTask` 优先级高于 `DpsCoreTask`（`osPriorityNormal1` vs `osPriorityNormal`），DAC 调节不会被 UI 长任务推迟。
+- `MCP4725_WriteFast` 与 `fmt_*` 都只用栈上小数组，无动态分配。
+- `dps_adc_raw_buf[128]` = 256B 的 DMA 目标必须半字对齐（`uint16_t` 数组，DMA 半字传输）。
+- `static` 显示缓存与影子串约 200B，都在 .bss。
+- **全工程禁 `printf("%f")`**：本文件所有数值都走 `fmt_fixed_digits`/`fmt_fixed_unit`（省约 4KB Flash）。
+
+## 六、待确认
+
+- `DrawQuickSetPage` 与 `quick_menu_handler` 的项高亮都用 `(i == 0) ? 高亮 : 普通`（`DpsCoreTask.c:1109`、`1365`），没有用 `current_option`/`previous_option`——快速设置页**永远高亮第 1 项**，与实际选中项不一致。`quick_menu_handler` 后半段用 `sel` 区分当前/上一项，但颜色仍是 `sel==0` 决定，逻辑上正确；疑为重构遗留。
+- `DrawDpsMainBasicElement` 里 `mode_bg = PowerMode ? 0x869f : 0xec10`，而 `UpdateLableValues` 里 `bg = PowerMode ? 0x869f : 0xec10` 与之相同，但主界面刷新用的是 `0x869f/0xec10`，曲线页 `DrawGraphPowerChip` 用的是 `0xf980/0xef7d`——两页 CC 颜色不同，是否有意未注明。
+- `dps_main_page_refresh_handler` 的注释写"每150ms更新一次（15×10ms）// 8帧/s"，150ms 实为约 6.7 帧/s，注释数字不准确。
+- `(uint16_t)(bar->x1 - bar->x0)` 当 `bar->x1 < bar->x0` 时会回绕成大正数，当前四套 `BarCtx_t` 都是 `x0 < x1`，未被触发。
+- `DrawBar` 的 `now` 是 `uint8_t`，进度条跨度 129/107 像素不会溢出，但若以后加宽到 >255 会截断。
+- `Dps_TurnOutputOn` 中 `DpsPower_ON()` 在 `DpsDc_ON()` 之前，且两者之间只有 10ms；而 `Suspend` 用的是 100ms 泄放（`DpsCoreTask.c:1506`），与关机的 80ms 不一致，物理上是"最长等待"，需与硬件手册核对。
+- ADC 时钟：`Core/Src/main.c` 配置 PLLM=4/PLLN=144/PLLP=2（HCLK 72MHz）、APB2=HCLK/2（PCLK2 36MHz），`ADC_CLOCK_SYNC_PCLK_DIV2` → ADC 18MHz，低于 36MHz 上限，成立。
+- `Input_Voltage`/`Input_Current`/`DCDC_Temperature`/`Fan_Duty_Cycle` 由其它组件提供，本文件只见使用不见定义。
+- `Dps_ResetOutputAndWriteDac` 里 `osMutexAcquire` 失败会跳过写 DAC，此时 PIDTask 的 `last_dac_valid` 仍为旧值——`osWaitForever` 正常不失败，属防御路径。

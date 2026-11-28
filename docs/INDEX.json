@@ -1,0 +1,5097 @@
+{
+ "project": "XM_POWER_KIT",
+ "version": "STM32F407VE.261120.Rel.0015",
+ "commit": "bd51f29",
+ "generated": "2026-11-28",
+ "how_to_use": [
+  "找组件：按源码路径到 groups 里定位 doc。",
+  "找函数：用 functions 表按名字查 '文件:行号'，再打开对应组件 doc 的「三、函数表」看作用与副作用。",
+  "改代码前：必读该组件 doc 的「五、约束与陷阱」与 docs/_constraints_*.md 对应模块的汇总（每条都带 文件:行号，grep 即可回到源码）。"
+ ],
+ "totals": {
+  "component_docs": 68,
+  "overview_docs": 8,
+  "documented_functions": "见 groups[].functions（组件文档函数表条目数）；functions 为按名反查定义位置的完整索引",
+  "constraints_total": 425,
+  "constraints_by_file": {
+   "_constraints_bootloader": {
+    "bullets": 44,
+    "table_rows": 0
+   },
+   "_constraints_calibrate": {
+    "bullets": 62,
+    "table_rows": 0
+   },
+   "_constraints_dmm_awg_pd": {
+    "bullets": 0,
+    "table_rows": 71
+   },
+   "_constraints_dps": {
+    "bullets": 57,
+    "table_rows": 0
+   },
+   "_constraints_drivers": {
+    "bullets": 0,
+    "table_rows": 44
+   },
+   "_constraints_dso": {
+    "bullets": 0,
+    "table_rows": 53
+   },
+   "_constraints_gui": {
+    "bullets": 34,
+    "table_rows": 0
+   },
+   "_constraints_serial": {
+    "bullets": 30,
+    "table_rows": 0
+   },
+   "_constraints_system": {
+    "bullets": 30,
+    "table_rows": 0
+   }
+  },
+  "constraints_usage": "constraints_by_file[x].bullets + table_rows = 带 文件:行号 引用的条目数；两种格式只是排版差异。",
+  "functions_lookup_entries": 760
+ },
+ "groups": {
+  "Bootloader": [
+   {
+    "doc": "docs/Bootloader/_OVERVIEW.md",
+    "title": "Bootloader 总览",
+    "lines": 115,
+    "functions": [],
+    "kind": "directory-overview"
+   },
+   {
+    "doc": "docs/Bootloader/boot_app.md",
+    "title": "boot_app（boot_app.c）",
+    "lines": 47,
+    "functions": [
+     {
+      "name": "read_vector",
+      "static": true,
+      "loc": "boot_app.c:10"
+     },
+     {
+      "name": "Boot_App_Valid",
+      "static": false,
+      "loc": "boot_app.c:22"
+     },
+     {
+      "name": "Boot_App_Jump",
+      "static": false,
+      "loc": "boot_app.c:47"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_crc.md",
+    "title": "boot_crc（boot_crc.c）",
+    "lines": 48,
+    "functions": [
+     {
+      "name": "Boot_Crc32_Init",
+      "static": false,
+      "loc": "boot_crc.c:13"
+     },
+     {
+      "name": "Boot_Crc32_Update",
+      "static": false,
+      "loc": "boot_crc.c:27"
+     },
+     {
+      "name": "Boot_Crc32",
+      "static": false,
+      "loc": "boot_crc.c:44"
+     },
+     {
+      "name": "Boot_Crc32_Legacy",
+      "static": false,
+      "loc": "boot_crc.c:50"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_flash.md",
+    "title": "boot_flash（boot_flash.c）",
+    "lines": 61,
+    "functions": [
+     {
+      "name": "Boot_Flash_Init",
+      "static": false,
+      "loc": "boot_flash.c:137"
+     },
+     {
+      "name": "Boot_Flash_Size",
+      "static": false,
+      "loc": "boot_flash.c:189"
+     },
+     {
+      "name": "Boot_Flash_Read",
+      "static": false,
+      "loc": "boot_flash.c:194"
+     },
+     {
+      "name": "Boot_Flash_EraseSector",
+      "static": false,
+      "loc": "boot_flash.c:208"
+     },
+     {
+      "name": "Boot_Flash_Write",
+      "static": false,
+      "loc": "boot_flash.c:223"
+     },
+     {
+      "name": "spi_init",
+      "static": true,
+      "loc": "boot_flash.c:45"
+     },
+     {
+      "name": "read_status",
+      "static": true,
+      "loc": "boot_flash.c:79"
+     },
+     {
+      "name": "wait_ready",
+      "static": true,
+      "loc": "boot_flash.c:89"
+     },
+     {
+      "name": "write_enable",
+      "static": true,
+      "loc": "boot_flash.c:102"
+     },
+     {
+      "name": "send_addr",
+      "static": true,
+      "loc": "boot_flash.c:111"
+     },
+     {
+      "name": "reset_chip",
+      "static": true,
+      "loc": "boot_flash.c:123"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_font.md",
+    "title": "boot_font（boot_font.c）",
+    "lines": 57,
+    "functions": [
+     {
+      "name": "rd16",
+      "static": true,
+      "loc": "boot_font.c:40"
+     },
+     {
+      "name": "rd32",
+      "static": true,
+      "loc": "boot_font.c:45"
+     },
+     {
+      "name": "font_use",
+      "static": true,
+      "loc": "boot_font.c:51"
+     },
+     {
+      "name": "font_load_file",
+      "static": true,
+      "loc": "boot_font.c:77"
+     },
+     {
+      "name": "Boot_Font_Init",
+      "static": false,
+      "loc": "boot_font.c:93"
+     },
+     {
+      "name": "Boot_Font_Ready",
+      "static": false,
+      "loc": "boot_font.c:109"
+     },
+     {
+      "name": "utf8_next",
+      "static": true,
+      "loc": "boot_font.c:133"
+     },
+     {
+      "name": "Boot_Font_TextWidth",
+      "static": false,
+      "loc": "boot_font.c:165"
+     },
+     {
+      "name": "Boot_Font_DrawText",
+      "static": false,
+      "loc": "boot_font.c:198"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_fs.md",
+    "title": "boot_fs（boot_fs.c）",
+    "lines": 54,
+    "functions": [
+     {
+      "name": "Boot_Fs_Format",
+      "static": false,
+      "loc": "boot_fs.c:137"
+     },
+     {
+      "name": "Boot_Fs_Mount",
+      "static": false,
+      "loc": "boot_fs.c:159"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_h.md",
+    "title": "boot.h（Inc/boot.h）",
+    "lines": 123,
+    "functions": [],
+    "kind": "directory-overview"
+   },
+   {
+    "doc": "docs/Bootloader/boot_i2c.md",
+    "title": "boot_i2c（boot_i2c.c）",
+    "lines": 47,
+    "functions": [
+     {
+      "name": "i2c_config",
+      "static": true,
+      "loc": "boot_i2c.c:19"
+     },
+     {
+      "name": "Boot_I2c_Init",
+      "static": false,
+      "loc": "boot_i2c.c:34"
+     },
+     {
+      "name": "Boot_I2c_Probe",
+      "static": false,
+      "loc": "boot_i2c.c:60"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_img.md",
+    "title": "boot_img（boot_img.c）",
+    "lines": 94,
+    "functions": [
+     {
+      "name": "Boot_Pkg_Load",
+      "static": false,
+      "loc": "boot_img.c:103"
+     },
+     {
+      "name": "Boot_Pkg_Flash",
+      "static": false,
+      "loc": "boot_img.c:236"
+     },
+     {
+      "name": "Boot_FindPackage",
+      "static": false,
+      "loc": "boot_img.c:400"
+     },
+     {
+      "name": "sector_index_of",
+      "static": true,
+      "loc": "boot_img.c:21"
+     },
+     {
+      "name": "clear_flash_flags",
+      "static": true,
+      "loc": "boot_img.c:33"
+     },
+     {
+      "name": "ver_char",
+      "static": true,
+      "loc": "boot_img.c:52"
+     },
+     {
+      "name": "ver_feed",
+      "static": true,
+      "loc": "boot_img.c:59"
+     },
+     {
+      "name": "name_is_pkg",
+      "static": true,
+      "loc": "boot_img.c:360"
+     },
+     {
+      "name": "join_ota",
+      "static": true,
+      "loc": "boot_img.c:381"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_it.md",
+    "title": "boot_it（boot_it.c）",
+    "lines": 51,
+    "functions": [
+     {
+      "name": "panic_wait",
+      "static": true,
+      "loc": "boot_it.c:14"
+     },
+     {
+      "name": "Boot_Panic",
+      "static": false,
+      "loc": "boot_it.c:27"
+     },
+     {
+      "name": "SysTick_Handler",
+      "static": false,
+      "loc": "boot_it.c:52"
+     },
+     {
+      "name": "HardFault_Handler",
+      "static": false,
+      "loc": "boot_it.c:57"
+     },
+     {
+      "name": "MemManage_Handler",
+      "static": false,
+      "loc": "boot_it.c:62"
+     },
+     {
+      "name": "BusFault_Handler",
+      "static": false,
+      "loc": "boot_it.c:67"
+     },
+     {
+      "name": "UsageFault_Handler",
+      "static": false,
+      "loc": "boot_it.c:72"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_lcd.md",
+    "title": "boot_lcd（boot_lcd.c）",
+    "lines": 62,
+    "functions": [
+     {
+      "name": "lcd_cmd",
+      "static": true,
+      "loc": "boot_lcd.c:27"
+     },
+     {
+      "name": "lcd_data",
+      "static": true,
+      "loc": "boot_lcd.c:32"
+     },
+     {
+      "name": "Boot_Lcd_SetWindow",
+      "static": false,
+      "loc": "boot_lcd.c:37"
+     },
+     {
+      "name": "Boot_Lcd_Fill",
+      "static": false,
+      "loc": "boot_lcd.c:54"
+     },
+     {
+      "name": "Boot_Lcd_Blit",
+      "static": false,
+      "loc": "boot_lcd.c:71"
+     },
+     {
+      "name": "boot_fsmc_init",
+      "static": true,
+      "loc": "boot_lcd.c:89"
+     },
+     {
+      "name": "lcd_hw_reset",
+      "static": true,
+      "loc": "boot_lcd.c:116"
+     },
+     {
+      "name": "lcd_panel_init",
+      "static": true,
+      "loc": "boot_lcd.c:126"
+     },
+     {
+      "name": "Boot_Lcd_Backlight",
+      "static": false,
+      "loc": "boot_lcd.c:223"
+     },
+     {
+      "name": "Boot_Lcd_BacklightPwm",
+      "static": false,
+      "loc": "boot_lcd.c:232"
+     },
+     {
+      "name": "Boot_Lcd_SetInversion",
+      "static": false,
+      "loc": "boot_lcd.c:260"
+     },
+     {
+      "name": "Boot_Lcd_SetOrientation",
+      "static": false,
+      "loc": "boot_lcd.c:266"
+     },
+     {
+      "name": "Boot_Lcd_Init",
+      "static": false,
+      "loc": "boot_lcd.c:273"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_main.md",
+    "title": "boot_main（boot_main.c）",
+    "lines": 75,
+    "functions": [
+     {
+      "name": "main",
+      "static": false,
+      "loc": "boot_main.c:204"
+     },
+     {
+      "name": "Boot_Led",
+      "static": false,
+      "loc": "boot_main.c:31"
+     },
+     {
+      "name": "Boot_Gpio_Setup",
+      "static": false,
+      "loc": "boot_main.c:44"
+     },
+     {
+      "name": "Boot_Gpio_Input",
+      "static": false,
+      "loc": "boot_main.c:73"
+     },
+     {
+      "name": "Boot_Gpio_Init",
+      "static": true,
+      "loc": "boot_main.c:88"
+     },
+     {
+      "name": "Boot_Clock_Init",
+      "static": true,
+      "loc": "boot_main.c:98"
+     },
+     {
+      "name": "Ui_Show",
+      "static": true,
+      "loc": "boot_main.c:133"
+     },
+     {
+      "name": "Stay_Forever",
+      "static": true,
+      "loc": "boot_main.c:146"
+     },
+     {
+      "name": "Make_Countdown_Text",
+      "static": true,
+      "loc": "boot_main.c:184"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_ota.md",
+    "title": "boot_ota（boot_ota.c）",
+    "lines": 74,
+    "functions": [
+     {
+      "name": "Boot_Ota_Boot",
+      "static": false,
+      "loc": "boot_ota.c:148"
+     },
+     {
+      "name": "read_req",
+      "static": true,
+      "loc": "boot_ota.c:13"
+     },
+     {
+      "name": "read_bootok",
+      "static": true,
+      "loc": "boot_ota.c:34"
+     },
+     {
+      "name": "ui_progress",
+      "static": true,
+      "loc": "boot_ota.c:56"
+     },
+     {
+      "name": "program",
+      "static": true,
+      "loc": "boot_ota.c:94"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_param_default.md",
+    "title": "boot_param_default（Inc/boot_param_default.h）",
+    "lines": 74,
+    "functions": [],
+    "kind": "directory-overview"
+   },
+   {
+    "doc": "docs/Bootloader/boot_proto.md",
+    "title": "boot_proto（boot_proto.c）",
+    "lines": 87,
+    "functions": [
+     {
+      "name": "Boot_Proto_Poll",
+      "static": false,
+      "loc": "boot_proto.c:184"
+     },
+     {
+      "name": "Boot_Proto_OnFrame",
+      "static": false,
+      "loc": "boot_proto.c:179"
+     },
+     {
+      "name": "handle",
+      "static": true,
+      "loc": "boot_proto.c:130"
+     },
+     {
+      "name": "cmd_info",
+      "static": true,
+      "loc": "boot_proto.c:41"
+     },
+     {
+      "name": "cmd_apply",
+      "static": true,
+      "loc": "boot_proto.c:80"
+     },
+     {
+      "name": "reply",
+      "static": true,
+      "loc": "boot_proto.c:24"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_selftest.md",
+    "title": "boot_selftest（boot_selftest.c）",
+    "lines": 68,
+    "functions": [
+     {
+      "name": "text_copy",
+      "static": true,
+      "loc": "boot_selftest.c:23"
+     },
+     {
+      "name": "u32_text",
+      "static": true,
+      "loc": "boot_selftest.c:35"
+     },
+     {
+      "name": "Boot_Item_Set",
+      "static": false,
+      "loc": "boot_selftest.c:63"
+     },
+     {
+      "name": "Boot_SelfTest_Begin",
+      "static": false,
+      "loc": "boot_selftest.c:75"
+     },
+     {
+      "name": "Boot_SelfTest_Paint",
+      "static": false,
+      "loc": "boot_selftest.c:83"
+     },
+     {
+      "name": "Boot_SelfTest_Run",
+      "static": false,
+      "loc": "boot_selftest.c:98"
+     },
+     {
+      "name": "Boot_SelfTest_AllOk",
+      "static": false,
+      "loc": "boot_selftest.c:170"
+     },
+     {
+      "name": "Boot_Key_Init",
+      "static": false,
+      "loc": "boot_selftest.c:183"
+     },
+     {
+      "name": "Boot_Key_Pressed",
+      "static": false,
+      "loc": "boot_selftest.c:193"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_state.md",
+    "title": "boot_state（boot_state.c）",
+    "lines": 53,
+    "functions": [
+     {
+      "name": "Boot_IntFlash_EraseSector",
+      "static": false,
+      "loc": "boot_state.c:16"
+     },
+     {
+      "name": "record_crc",
+      "static": true,
+      "loc": "boot_state.c:41"
+     },
+     {
+      "name": "record_ok",
+      "static": true,
+      "loc": "boot_state.c:47"
+     },
+     {
+      "name": "Boot_State_Load",
+      "static": false,
+      "loc": "boot_state.c:55"
+     },
+     {
+      "name": "Boot_State_Save",
+      "static": false,
+      "loc": "boot_state.c:73"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_storage.md",
+    "title": "boot_storage（boot_storage.c）",
+    "lines": 54,
+    "functions": [
+     {
+      "name": "write_file",
+      "static": true,
+      "loc": "boot_storage.c:22"
+     },
+     {
+      "name": "Boot_Storage_Provision",
+      "static": false,
+      "loc": "boot_storage.c:43"
+     },
+     {
+      "name": "Boot_Storage_Param16",
+      "static": false,
+      "loc": "boot_storage.c:84"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_ui.md",
+    "title": "boot_ui（boot_ui.c）",
+    "lines": 66,
+    "functions": [
+     {
+      "name": "draw_row",
+      "static": true,
+      "loc": "boot_ui.c:167"
+     },
+     {
+      "name": "Boot_Ui_ClearLine",
+      "static": false,
+      "loc": "boot_ui.c:181"
+     },
+     {
+      "name": "Boot_Ui_Screen",
+      "static": false,
+      "loc": "boot_ui.c:190"
+     },
+     {
+      "name": "Boot_Ui_Item",
+      "static": false,
+      "loc": "boot_ui.c:236"
+     },
+     {
+      "name": "Boot_Ui_HasBar",
+      "static": false,
+      "loc": "boot_ui.c:258"
+     },
+     {
+      "name": "Boot_Ui_Package",
+      "static": false,
+      "loc": "boot_ui.c:263"
+     },
+     {
+      "name": "Boot_Ui_Progress",
+      "static": false,
+      "loc": "boot_ui.c:276"
+     },
+     {
+      "name": "Boot_Ui_Status",
+      "static": false,
+      "loc": "boot_ui.c:309"
+     },
+     {
+      "name": "Boot_Ui_Error",
+      "static": false,
+      "loc": "boot_ui.c:318"
+     },
+     {
+      "name": "Boot_Ui_Hint",
+      "static": false,
+      "loc": "boot_ui.c:327"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/Bootloader/boot_usb.md",
+    "title": "boot_usb（boot_usb.c）",
+    "lines": 62,
+    "functions": [
+     {
+      "name": "Error_Handler",
+      "static": false,
+      "loc": "boot_usb.c:38"
+     },
+     {
+      "name": "CDC_Init_FS",
+      "static": false,
+      "loc": "boot_usb.c:44"
+     },
+     {
+      "name": "CDC_DeInit_FS",
+      "static": false,
+      "loc": "boot_usb.c:55"
+     },
+     {
+      "name": "CDC_Control_FS",
+      "static": false,
+      "loc": "boot_usb.c:61"
+     },
+     {
+      "name": "CDC_Receive_FS",
+      "static": false,
+      "loc": "boot_usb.c:69"
+     },
+     {
+      "name": "CDC_TransmitCplt_FS",
+      "static": false,
+      "loc": "boot_usb.c:90"
+     },
+     {
+      "name": "Boot_Usb_Init",
+      "static": false,
+      "loc": "boot_usb.c:109"
+     },
+     {
+      "name": "OTG_FS_IRQHandler",
+      "static": false,
+      "loc": "boot_usb.c:131"
+     },
+     {
+      "name": "Boot_Usb_Configured",
+      "static": false,
+      "loc": "boot_usb.c:136"
+     },
+     {
+      "name": "Boot_Usb_Read",
+      "static": false,
+      "loc": "boot_usb.c:142"
+     },
+     {
+      "name": "Boot_Usb_Send",
+      "static": false,
+      "loc": "boot_usb.c:154"
+     }
+    ],
+    "kind": "component"
+   }
+  ],
+  "UserCode/Algorithm": [
+   {
+    "doc": "docs/UserCode/Algorithm/AWG_Calibrate.md",
+    "title": "AWG_Calibrate（AWG_Calibrate.c、AWG_Calibrate.h）",
+    "lines": 68,
+    "functions": [
+     {
+      "name": "AWG_Calibrate_Enter",
+      "static": false,
+      "loc": "AWG_Calibrate.c:19"
+     },
+     {
+      "name": "awg_cal_handler",
+      "static": false,
+      "loc": "AWG_Calibrate.c:49"
+     },
+     {
+      "name": "DrawAwgCalibratePage",
+      "static": true,
+      "loc": "AWG_Calibrate.c:54"
+     },
+     {
+      "name": "AwgCal_Origin_Main_handler",
+      "static": true,
+      "loc": "AWG_Calibrate.c:87"
+     },
+     {
+      "name": "AwgCal_Origin_Edit_handler",
+      "static": true,
+      "loc": "AWG_Calibrate.c:137"
+     },
+     {
+      "name": "AwgCal_Output_Main_handler",
+      "static": true,
+      "loc": "AWG_Calibrate.c:157"
+     },
+     {
+      "name": "AwgCal_Output_Edit_handler",
+      "static": true,
+      "loc": "AWG_Calibrate.c:193"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/CalCommon.md",
+    "title": "CalCommon（CalCommon.c、CalCommon.h、CalClamp.h）",
+    "lines": 65,
+    "functions": [
+     {
+      "name": "Cal_ShowMessage",
+      "static": false,
+      "loc": "CalCommon.c:6"
+     },
+     {
+      "name": "Cal_SaveParamsChecked",
+      "static": false,
+      "loc": "CalCommon.c:12"
+     },
+     {
+      "name": "cal_clamp_i16",
+      "static": false,
+      "loc": "CalClamp.h:24"
+     },
+     {
+      "name": "cal_clamp_f",
+      "static": false,
+      "loc": "CalClamp.h:31"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/DMM_A_Calibrate.md",
+    "title": "DMM_A_Calibrate（DMM_A_Calibrate.c、DMM_A_Calibrate.h）",
+    "lines": 100,
+    "functions": [
+     {
+      "name": "DrawDmmACalibratePage",
+      "static": true,
+      "loc": "DMM_A_Calibrate.c:29"
+     },
+     {
+      "name": "DMM_A_Calibrate_Enter",
+      "static": false,
+      "loc": "DMM_A_Calibrate.c:67"
+     },
+     {
+      "name": "DMM_A_Calibrate_Refresh",
+      "static": false,
+      "loc": "DMM_A_Calibrate.c:87"
+     },
+     {
+      "name": "dmm_a_cal_handler",
+      "static": false,
+      "loc": "DMM_A_Calibrate.c:118"
+     },
+     {
+      "name": "DmmACal_Origin_Main_handler",
+      "static": true,
+      "loc": "DMM_A_Calibrate.c:124"
+     },
+     {
+      "name": "DmmACal_Origin_Edit_handler",
+      "static": true,
+      "loc": "DMM_A_Calibrate.c:187"
+     },
+     {
+      "name": "DmmACal_Coefficient_Main_handler",
+      "static": true,
+      "loc": "DMM_A_Calibrate.c:213"
+     },
+     {
+      "name": "DmmACal_Coefficient_Edit_handler",
+      "static": true,
+      "loc": "DMM_A_Calibrate.c:263"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/DMM_R_Calibrate.md",
+    "title": "DMM_R_Calibrate（DMM_R_Calibrate.c、DMM_R_Calibrate.h）",
+    "lines": 123,
+    "functions": [
+     {
+      "name": "dmm_r_cal_handler",
+      "static": false,
+      "loc": "DMM_R_Calibrate.c:71"
+     },
+     {
+      "name": "DMM_R_Calibrate_Refresh",
+      "static": false,
+      "loc": "DMM_R_Calibrate.c:76"
+     },
+     {
+      "name": "DrawDmmRCalibratePage",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:84"
+     },
+     {
+      "name": "DmmRCal_R200_Origin_Main_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:126"
+     },
+     {
+      "name": "DmmRCal_R200_Origin_Edit_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:182"
+     },
+     {
+      "name": "DmmRCal_R2k_Origin_Main_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:209"
+     },
+     {
+      "name": "DmmRCal_R2k_Origin_Edit_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:263"
+     },
+     {
+      "name": "DmmRCal_R200_Voltage_Main_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:285"
+     },
+     {
+      "name": "DmmRCal_R2K_Voltage_Main_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:302"
+     },
+     {
+      "name": "DmmRCal_R200_Fitting_Main_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:325"
+     },
+     {
+      "name": "DmmRCal_R2K_Fitting_Main_handler",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:347"
+     },
+     {
+      "name": "DMM_Calc_R0_SinglePoint",
+      "static": true,
+      "loc": "DMM_R_Calibrate.c:372"
+     },
+     {
+      "name": "DMM_R_Calibrate_Enter",
+      "static": false,
+      "loc": "DMM_R_Calibrate.c:383"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/DMM_V_Calibrate.md",
+    "title": "DMM_V_Calibrate（DMM_V_Calibrate.c、DMM_V_Calibrate.h）",
+    "lines": 111,
+    "functions": [
+     {
+      "name": "DrawDmmVCalibratePage",
+      "static": true,
+      "loc": "DMM_V_Calibrate.c:31"
+     },
+     {
+      "name": "DMM_V_Calibrate_Refresh",
+      "static": false,
+      "loc": "DMM_V_Calibrate.c:72"
+     },
+     {
+      "name": "dmm_v_cal_handler",
+      "static": false,
+      "loc": "DMM_V_Calibrate.c:114"
+     },
+     {
+      "name": "DmmVCal_Origin_Main_handler",
+      "static": true,
+      "loc": "DMM_V_Calibrate.c:121"
+     },
+     {
+      "name": "DmmVCal_Origin_Edit_handler",
+      "static": true,
+      "loc": "DMM_V_Calibrate.c:191"
+     },
+     {
+      "name": "DmmVCal_Positive_Main_handler",
+      "static": true,
+      "loc": "DMM_V_Calibrate.c:218"
+     },
+     {
+      "name": "DmmVCal_Positive_Edit_handler",
+      "static": true,
+      "loc": "DMM_V_Calibrate.c:285"
+     },
+     {
+      "name": "DmmVCal_Negative_Main_handler",
+      "static": true,
+      "loc": "DMM_V_Calibrate.c:312"
+     },
+     {
+      "name": "DmmVCal_Negative_Edit_handler",
+      "static": true,
+      "loc": "DMM_V_Calibrate.c:364"
+     },
+     {
+      "name": "DMM_V_Calibrate_Enter",
+      "static": false,
+      "loc": "DMM_V_Calibrate.c:390"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/DPS_Calibrate.md",
+    "title": "DPS_Calibrate（DPS_Calibrate.c、DPS_Calibrate.h）",
+    "lines": 180,
+    "functions": [
+     {
+      "name": "DPS_Calibrate_Enter",
+      "static": false,
+      "loc": "DPS_Calibrate.c:127"
+     },
+     {
+      "name": "DPS_Calibrate_Refresh",
+      "static": false,
+      "loc": "DPS_Calibrate.c:145"
+     },
+     {
+      "name": "dps_cal_handler",
+      "static": false,
+      "loc": "DPS_Calibrate.c:149"
+     },
+     {
+      "name": "DpsCal_CheckLinearCoeff",
+      "static": true,
+      "loc": "DPS_Calibrate.c:174"
+     },
+     {
+      "name": "DpsCal_FormatFailMsg",
+      "static": true,
+      "loc": "DPS_Calibrate.c:230"
+     },
+     {
+      "name": "DpsCal_FitZeroLine",
+      "static": true,
+      "loc": "DPS_Calibrate.c:297"
+     },
+     {
+      "name": "DpsCal_RunZeroSweep",
+      "static": true,
+      "loc": "DPS_Calibrate.c:339"
+     },
+     {
+      "name": "DpsCal_ZeroHint",
+      "static": true,
+      "loc": "DPS_Calibrate.c:289"
+     },
+     {
+      "name": "DpsCal_Origin_Voltage_Main_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:421"
+     },
+     {
+      "name": "DpsCal_Origin_Voltage_Edit_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:464"
+     },
+     {
+      "name": "DpsCal_Origin_Current_Main_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:482"
+     },
+     {
+      "name": "DpsCal_Origin_Current_Edit_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:549"
+     },
+     {
+      "name": "DpsCal_Display_Voltage_Main_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:567"
+     },
+     {
+      "name": "DpsCal_Display_Voltage_Edit_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:612"
+     },
+     {
+      "name": "DpsCal_Display_Current_Main_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:630"
+     },
+     {
+      "name": "DpsCal_Display_Current_Edit_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:683"
+     },
+     {
+      "name": "DpsCal_Output_Main_handler",
+      "static": true,
+      "loc": "DPS_Calibrate.c:703"
+     },
+     {
+      "name": "Refresh_DpsCal_Origin_Voltage",
+      "static": true,
+      "loc": "DPS_Calibrate.c:783"
+     },
+     {
+      "name": "Refresh_DpsCal_Origin_Current",
+      "static": true,
+      "loc": "DPS_Calibrate.c:789"
+     },
+     {
+      "name": "Refresh_DpsCal_Display_Voltage",
+      "static": true,
+      "loc": "DPS_Calibrate.c:795"
+     },
+     {
+      "name": "DrawDpsCalibratePage",
+      "static": true,
+      "loc": "DPS_Calibrate.c:801"
+     },
+     {
+      "name": "DoNothing",
+      "static": true,
+      "loc": "DPS_Calibrate.c:66"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/DSO_Calibrate.md",
+    "title": "DSO_Calibrate（DSO_Calibrate.c、DSO_Calibrate.h）",
+    "lines": 110,
+    "functions": [
+     {
+      "name": "DSO_Calibrate_Enter",
+      "static": false,
+      "loc": "DSO_Calibrate.c:83"
+     },
+     {
+      "name": "DSO_Calibrate_Refresh",
+      "static": false,
+      "loc": "DSO_Calibrate.c:70"
+     },
+     {
+      "name": "dso_cal_handler",
+      "static": false,
+      "loc": "DSO_Calibrate.c:76"
+     },
+     {
+      "name": "DrawDsoCalibratePage",
+      "static": true,
+      "loc": "DSO_Calibrate.c:102"
+     },
+     {
+      "name": "CalibrateSingleStep",
+      "static": true,
+      "loc": "DSO_Calibrate.c:156"
+     },
+     {
+      "name": "DsoCal_Origin_Main_handler",
+      "static": true,
+      "loc": "DSO_Calibrate.c:201"
+     },
+     {
+      "name": "DsoCal_Divider_Main_handler",
+      "static": true,
+      "loc": "DSO_Calibrate.c:249"
+     },
+     {
+      "name": "SetDACVoltage",
+      "static": true,
+      "loc": "DSO_Calibrate.c:323"
+     },
+     {
+      "name": "CalculateActualGain",
+      "static": true,
+      "loc": "DSO_Calibrate.c:327"
+     },
+     {
+      "name": "CalibrateSingleGainStep",
+      "static": true,
+      "loc": "DSO_Calibrate.c:338"
+     },
+     {
+      "name": "DsoCal_Magnify_Main_handler",
+      "static": true,
+      "loc": "DSO_Calibrate.c:376"
+     },
+     {
+      "name": "CB_DSO_CAL_ADC_ConvCplt",
+      "static": true,
+      "loc": "DSO_Calibrate.c:438"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/PID.md",
+    "title": "PID（PID.c / PID.h）",
+    "lines": 98,
+    "functions": [
+     {
+      "name": "voltage_to_dac",
+      "static": true,
+      "loc": "PID.c:29"
+     },
+     {
+      "name": "cc_dac_floor",
+      "static": true,
+      "loc": "PID.c:45"
+     },
+     {
+      "name": "ovp_margin",
+      "static": true,
+      "loc": "PID.c:55"
+     },
+     {
+      "name": "PID_ResetOutput",
+      "static": false,
+      "loc": "PID.c:64"
+     },
+     {
+      "name": "SetTargetVoltage",
+      "static": false,
+      "loc": "PID.c:77"
+     },
+     {
+      "name": "SetTargetCurrent",
+      "static": false,
+      "loc": "PID.c:91"
+     },
+     {
+      "name": "PID_InvalidateDacCache",
+      "static": false,
+      "loc": "PID.c:107"
+     },
+     {
+      "name": "PID_Init",
+      "static": false,
+      "loc": "PID.c:111"
+     },
+     {
+      "name": "PID_Calculate",
+      "static": false,
+      "loc": "PID.c:129"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/fft.md",
+    "title": "fft（FFT/fft.c / FFT/fft.h / FFT/fft_twiddle.h）",
+    "lines": 120,
+    "functions": [
+     {
+      "name": "FFT_Base2",
+      "static": true,
+      "loc": "fft.c:30"
+     },
+     {
+      "name": "Apply_Hanning_Window",
+      "static": true,
+      "loc": "fft.c:90"
+     },
+     {
+      "name": "Quadratic_Interpolation",
+      "static": true,
+      "loc": "fft.c:119"
+     },
+     {
+      "name": "Get_Main_AC_Freq",
+      "static": false,
+      "loc": "fft.c:154"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Algorithm/wave_generator.md",
+    "title": "波形发生算法库（wave_generator.c / wave_generator.h）",
+    "lines": 117,
+    "functions": [
+     {
+      "name": "WaveGen_CommonInit",
+      "static": true,
+      "loc": "wave_generator.c:57"
+     },
+     {
+      "name": "wavegen_commit",
+      "static": true,
+      "loc": "wave_generator.c:186"
+     },
+     {
+      "name": "wavegen_apply_bias",
+      "static": true,
+      "loc": "wave_generator.c:157"
+     },
+     {
+      "name": "wavegen_stop_dma",
+      "static": true,
+      "loc": "wave_generator.c:172"
+     },
+     {
+      "name": "dac_swap_on",
+      "static": true,
+      "loc": "wave_generator.c:149"
+     },
+     {
+      "name": "WaveGen_Sin",
+      "static": false,
+      "loc": "wave_generator.c:212"
+     },
+     {
+      "name": "WaveGen_Square",
+      "static": false,
+      "loc": "wave_generator.c:227"
+     },
+     {
+      "name": "WaveGen_Sawtooth",
+      "static": false,
+      "loc": "wave_generator.c:247"
+     },
+     {
+      "name": "WaveGen_HalfWaveRect",
+      "static": false,
+      "loc": "wave_generator.c:282"
+     },
+     {
+      "name": "WaveGen_FullWaveRect",
+      "static": false,
+      "loc": "wave_generator.c:299"
+     },
+     {
+      "name": "WaveGen_UpStep",
+      "static": false,
+      "loc": "wave_generator.c:315"
+     },
+     {
+      "name": "WaveGen_DownStep",
+      "static": false,
+      "loc": "wave_generator.c:336"
+     },
+     {
+      "name": "WaveGen_ExpRise",
+      "static": false,
+      "loc": "wave_generator.c:357"
+     },
+     {
+      "name": "WaveGen_ExpDecay",
+      "static": false,
+      "loc": "wave_generator.c:381"
+     },
+     {
+      "name": "WaveGen_DC",
+      "static": false,
+      "loc": "wave_generator.c:405"
+     },
+     {
+      "name": "WaveGen_MultiTone",
+      "static": false,
+      "loc": "wave_generator.c:424"
+     },
+     {
+      "name": "WaveGen_Sinc",
+      "static": false,
+      "loc": "wave_generator.c:456"
+     },
+     {
+      "name": "WaveGen_Lorenz",
+      "static": false,
+      "loc": "wave_generator.c:480"
+     },
+     {
+      "name": "WaveGen_Noise",
+      "static": false,
+      "loc": "wave_generator.c:541"
+     },
+     {
+      "name": "noise_fill",
+      "static": true,
+      "loc": "wave_generator.c:514"
+     },
+     {
+      "name": "noise_dma_irq_enable",
+      "static": true,
+      "loc": "wave_generator.c:530"
+     },
+     {
+      "name": "noise_dma_irq_disable",
+      "static": true,
+      "loc": "wave_generator.c:536"
+     },
+     {
+      "name": "WaveGen_Stop",
+      "static": false,
+      "loc": "wave_generator.c:622"
+     },
+     {
+      "name": "WaveGen_ApplyDacSwap",
+      "static": false,
+      "loc": "wave_generator.c:639"
+     }
+    ],
+    "kind": "component"
+   }
+  ],
+  "UserCode/Drivers": [
+   {
+    "doc": "docs/UserCode/Drivers/CH224A.md",
+    "title": "CH224A USB PD 协议芯片驱动（CH224A.c / CH224A.h）",
+    "lines": 76,
+    "functions": [
+     {
+      "name": "ch_write_reg",
+      "static": true,
+      "loc": "CH224A.c:22"
+     },
+     {
+      "name": "ch_read_reg",
+      "static": true,
+      "loc": "CH224A.c:27"
+     },
+     {
+      "name": "ch_read_status_raw",
+      "static": true,
+      "loc": "CH224A.c:33"
+     },
+     {
+      "name": "ch_parse_status",
+      "static": true,
+      "loc": "CH224A.c:37"
+     },
+     {
+      "name": "CH224A_Probe",
+      "static": false,
+      "loc": "CH224A.c:49"
+     },
+     {
+      "name": "CH224A_Init",
+      "static": false,
+      "loc": "CH224A.c:69"
+     },
+     {
+      "name": "CH224A_IsPresent",
+      "static": false,
+      "loc": "CH224A.c:73"
+     },
+     {
+      "name": "CH224A_GetAddress",
+      "static": false,
+      "loc": "CH224A.c:77"
+     },
+     {
+      "name": "CH224A_ReadStatus",
+      "static": false,
+      "loc": "CH224A.c:82"
+     },
+     {
+      "name": "CH224A_ReadMaxCurrentMa",
+      "static": false,
+      "loc": "CH224A.c:105"
+     },
+     {
+      "name": "CH224A_RequestVoltage",
+      "static": false,
+      "loc": "CH224A.c:140"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/Encoder.md",
+    "title": "Encoder（Indev_Drivers/Encoder.c / Encoder.h）",
+    "lines": 53,
+    "functions": [
+     {
+      "name": "get_encoder_delta",
+      "static": true,
+      "loc": "Encoder.c:48"
+     },
+     {
+      "name": "is_encoder_button_pressed",
+      "static": true,
+      "loc": "Encoder.c:60"
+     },
+     {
+      "name": "EncoderButton_Scan",
+      "static": true,
+      "loc": "Encoder.c:69"
+     },
+     {
+      "name": "get_encoder_data",
+      "static": false,
+      "loc": "Encoder.c:149"
+     },
+     {
+      "name": "reset_encoder_state",
+      "static": false,
+      "loc": "Encoder.c:183"
+     },
+     {
+      "name": "Encoder_Init",
+      "static": false,
+      "loc": "Encoder.c:199"
+     },
+     {
+      "name": "Encoder_Scan",
+      "static": false,
+      "loc": "Encoder.c:204"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/Flash.md",
+    "title": "FLASH（Flash.c / Flash.h）",
+    "lines": 85,
+    "functions": [
+     {
+      "name": "HAL_SPI_TxCpltCallback",
+      "static": false,
+      "loc": "Flash.c:76"
+     },
+     {
+      "name": "HAL_SPI_RxCpltCallback",
+      "static": false,
+      "loc": "Flash.c:86"
+     },
+     {
+      "name": "SPI_SendByte",
+      "static": true,
+      "loc": "Flash.c:97"
+     },
+     {
+      "name": "SPI_RecvByte",
+      "static": true,
+      "loc": "Flash.c:103"
+     },
+     {
+      "name": "SPI_SendBytes",
+      "static": true,
+      "loc": "Flash.c:108"
+     },
+     {
+      "name": "SPI_RecvBytes",
+      "static": true,
+      "loc": "Flash.c:112"
+     },
+     {
+      "name": "SPI_SendData",
+      "static": true,
+      "loc": "Flash.c:142"
+     },
+     {
+      "name": "SPI_RecvData",
+      "static": true,
+      "loc": "Flash.c:175"
+     },
+     {
+      "name": "FLASH_ReadStatusReg1",
+      "static": true,
+      "loc": "Flash.c:209"
+     },
+     {
+      "name": "FLASH_WaitBusy",
+      "static": true,
+      "loc": "Flash.c:223"
+     },
+     {
+      "name": "FLASH_WriteEnable",
+      "static": true,
+      "loc": "Flash.c:255"
+     },
+     {
+      "name": "FLASH_Enable4ByteAddr",
+      "static": true,
+      "loc": "Flash.c:274"
+     },
+     {
+      "name": "FLASH_WakeUp",
+      "static": true,
+      "loc": "Flash.c:283"
+     },
+     {
+      "name": "FLASH_Read_3B",
+      "static": true,
+      "loc": "Flash.c:292"
+     },
+     {
+      "name": "FLASH_WritePage_3B",
+      "static": true,
+      "loc": "Flash.c:310"
+     },
+     {
+      "name": "FLASH_EraseSector_3B",
+      "static": true,
+      "loc": "Flash.c:336"
+     },
+     {
+      "name": "FLASH_Read_4B",
+      "static": true,
+      "loc": "Flash.c:355"
+     },
+     {
+      "name": "FLASH_WritePage_4B",
+      "static": true,
+      "loc": "Flash.c:373"
+     },
+     {
+      "name": "FLASH_EraseSector_4B",
+      "static": true,
+      "loc": "Flash.c:399"
+     },
+     {
+      "name": "FLASH_Init",
+      "static": false,
+      "loc": "Flash.c:419"
+     },
+     {
+      "name": "FLASH_ReadID",
+      "static": false,
+      "loc": "Flash.c:514"
+     },
+     {
+      "name": "FLASH_ReadJEDECID",
+      "static": false,
+      "loc": "Flash.c:530"
+     },
+     {
+      "name": "FLASH_EraseSector",
+      "static": false,
+      "loc": "Flash.c:546"
+     },
+     {
+      "name": "FLASH_EraseChip",
+      "static": false,
+      "loc": "Flash.c:553"
+     },
+     {
+      "name": "FLASH_Read",
+      "static": false,
+      "loc": "Flash.c:568"
+     },
+     {
+      "name": "FLASH_WritePage",
+      "static": false,
+      "loc": "Flash.c:575"
+     },
+     {
+      "name": "FLASH_Write",
+      "static": false,
+      "loc": "Flash.c:582"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/INA226.md",
+    "title": "INA226（INA226/INA226_Driver.c / INA226_Driver.h）",
+    "lines": 65,
+    "functions": [
+     {
+      "name": "INA226_CalculateCalibration",
+      "static": true,
+      "loc": "INA226_Driver.c:23"
+     },
+     {
+      "name": "INA226_Init",
+      "static": false,
+      "loc": "INA226_Driver.c:43"
+     },
+     {
+      "name": "INA226_ReadBusVoltage",
+      "static": false,
+      "loc": "INA226_Driver.c:82"
+     },
+     {
+      "name": "INA226_ReadBusVoltageAndCurrent",
+      "static": false,
+      "loc": "INA226_Driver.c:105"
+     },
+     {
+      "name": "INA226_ReadShuntVoltage",
+      "static": false,
+      "loc": "INA226_Driver.c:130"
+     },
+     {
+      "name": "INA226_ReadCurrent",
+      "static": false,
+      "loc": "INA226_Driver.c:146"
+     },
+     {
+      "name": "INA226_ReadPower",
+      "static": false,
+      "loc": "INA226_Driver.c:162"
+     },
+     {
+      "name": "INA226_CheckOverflow",
+      "static": false,
+      "loc": "INA226_Driver.c:178"
+     },
+     {
+      "name": "INA226_ReadRegister",
+      "static": false,
+      "loc": "INA226_Driver.c:194"
+     },
+     {
+      "name": "PrintINA226Data",
+      "static": false,
+      "loc": "INA226_Driver.c:211"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/Keys.md",
+    "title": "Keys（Indev_Drivers/Keys.c / Keys.h）",
+    "lines": 60,
+    "functions": [
+     {
+      "name": "Key_ReadLevel",
+      "static": true,
+      "loc": "Keys.c:10"
+     },
+     {
+      "name": "Key_Init",
+      "static": false,
+      "loc": "Keys.c:21"
+     },
+     {
+      "name": "Key_Scan",
+      "static": false,
+      "loc": "Keys.c:44"
+     },
+     {
+      "name": "Key_Reset",
+      "static": false,
+      "loc": "Keys.c:137"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/MCP4725.md",
+    "title": "MCP4725（mcp4725/mcp4725.c / MCP4725.h）",
+    "lines": 51,
+    "functions": [
+     {
+      "name": "MCP4725_Init",
+      "static": false,
+      "loc": "mcp4725.c:17"
+     },
+     {
+      "name": "MCP4725_WriteFast",
+      "static": false,
+      "loc": "mcp4725.c:31"
+     },
+     {
+      "name": "MCP4725_WriteEEPROM",
+      "static": false,
+      "loc": "mcp4725.c:51"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/ST7789.md",
+    "title": "ST7789（ST7789.c / ST7789.h）",
+    "lines": 68,
+    "functions": [
+     {
+      "name": "LCD_WR_CMD",
+      "static": false,
+      "loc": "ST7789.c:12"
+     },
+     {
+      "name": "LCD_SetOrientation",
+      "static": false,
+      "loc": "ST7789.c:24"
+     },
+     {
+      "name": "LCD_WR_DATA",
+      "static": false,
+      "loc": "ST7789.c:29"
+     },
+     {
+      "name": "LCD_ReadPoint",
+      "static": false,
+      "loc": "ST7789.c:41"
+     },
+     {
+      "name": "LCD_FLUSH_DMA",
+      "static": false,
+      "loc": "ST7789.c:84"
+     },
+     {
+      "name": "CB_LCD_FSMC_TransmitCpltCallback",
+      "static": false,
+      "loc": "ST7789.c:94"
+     },
+     {
+      "name": "LCD_Init",
+      "static": false,
+      "loc": "ST7789.c:101"
+     },
+     {
+      "name": "LCD_SET_WINDOWS",
+      "static": false,
+      "loc": "ST7789.c:216"
+     },
+     {
+      "name": "LCD_SetPoint",
+      "static": false,
+      "loc": "ST7789.c:235"
+     },
+     {
+      "name": "LCD_Clear",
+      "static": false,
+      "loc": "ST7789.c:239"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/TMP102.md",
+    "title": "TMP102（TMP102/TMP102.c / TMP102.h）",
+    "lines": 50,
+    "functions": [
+     {
+      "name": "TMP102_ReadRegs",
+      "static": true,
+      "loc": "TMP102.c:5"
+     },
+     {
+      "name": "TMP102_WriteRegs",
+      "static": true,
+      "loc": "TMP102.c:17"
+     },
+     {
+      "name": "TMP102_IsReady",
+      "static": false,
+      "loc": "TMP102.c:29"
+     },
+     {
+      "name": "TMP102_Init",
+      "static": false,
+      "loc": "TMP102.c:35"
+     },
+     {
+      "name": "TMP102_ReadTemperature",
+      "static": false,
+      "loc": "TMP102.c:54"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/font.md",
+    "title": "font（fonts/font.c / font.h / fonts/ui_fonts.c / ui_fonts.h）",
+    "lines": 69,
+    "functions": [
+     {
+      "name": "DIN_Medium32x50",
+      "static": false,
+      "loc": "font.c:19"
+     },
+     {
+      "name": "yahei16x20",
+      "static": false,
+      "loc": "font.c:52"
+     },
+     {
+      "name": "JetBrainsMono16x22",
+      "static": false,
+      "loc": "font.c:73"
+     },
+     {
+      "name": "ScreenMatrix20x28",
+      "static": false,
+      "loc": "font.c:95"
+     },
+     {
+      "name": "JetBrainsMono14x18",
+      "static": false,
+      "loc": "font.c:147"
+     },
+     {
+      "name": "KaiTi16x20",
+      "static": false,
+      "loc": "font.c:176"
+     },
+     {
+      "name": "YPLXT18x18",
+      "static": false,
+      "loc": "font.c:191"
+     },
+     {
+      "name": "yahei18x18",
+      "static": false,
+      "loc": "font.c:227"
+     },
+     {
+      "name": "yahei20x20",
+      "static": false,
+      "loc": "font.c:258"
+     },
+     {
+      "name": "yahei16x16",
+      "static": false,
+      "loc": "font.c:473"
+     },
+     {
+      "name": "DIN_Medium32x48",
+      "static": false,
+      "loc": "font.c:501"
+     },
+     {
+      "name": "JetBrainsMono10x14",
+      "static": false,
+      "loc": "font.c:574"
+     },
+     {
+      "name": "yahei12x12",
+      "static": false,
+      "loc": "font.c:597"
+     },
+     {
+      "name": "MapleMono9x12",
+      "static": false,
+      "loc": "font.c:626"
+     },
+     {
+      "name": "yahei24x24",
+      "static": false,
+      "loc": "font.c:645"
+     },
+     {
+      "name": "NotoMono10x14",
+      "static": false,
+      "loc": "font.c:673"
+     },
+     {
+      "name": "Mono5x7",
+      "static": false,
+      "loc": "font.c:701"
+     },
+     {
+      "name": "pd_text",
+      "static": false,
+      "loc": "font.c:746"
+     },
+     {
+      "name": "ui_text",
+      "static": false,
+      "loc": "ui_fonts.c:55"
+     },
+     {
+      "name": "ui_title",
+      "static": false,
+      "loc": "ui_fonts.c:62"
+     },
+     {
+      "name": "ui_mono",
+      "static": false,
+      "loc": "ui_fonts.c:90"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/graphics.md",
+    "title": "graphics（graphics.c / graphics.h）",
+    "lines": 85,
+    "functions": [
+     {
+      "name": "LCD_FillWindow",
+      "static": true,
+      "loc": "graphics.c:125"
+     },
+     {
+      "name": "GFX_ClearScreen",
+      "static": false,
+      "loc": "graphics.c:149"
+     },
+     {
+      "name": "GFX_DrawPixel",
+      "static": false,
+      "loc": "graphics.c:155"
+     },
+     {
+      "name": "GFX_DrawLine",
+      "static": false,
+      "loc": "graphics.c:162"
+     },
+     {
+      "name": "GFX_DrawDottedLine",
+      "static": false,
+      "loc": "graphics.c:190"
+     },
+     {
+      "name": "GFX_DrawRect",
+      "static": false,
+      "loc": "graphics.c:233"
+     },
+     {
+      "name": "GFX_DrawRoundRect",
+      "static": false,
+      "loc": "graphics.c:264"
+     },
+     {
+      "name": "GFX_DrawCircle",
+      "static": false,
+      "loc": "graphics.c:510"
+     },
+     {
+      "name": "GFX_DrawEllipse",
+      "static": false,
+      "loc": "graphics.c:551"
+     },
+     {
+      "name": "GFX_DrawIsoscelesTriangle",
+      "static": false,
+      "loc": "graphics.c:621"
+     },
+     {
+      "name": "GFX_DrawImage",
+      "static": false,
+      "loc": "graphics.c:649"
+     },
+     {
+      "name": "find_char_index",
+      "static": true,
+      "loc": "graphics.c:721"
+     },
+     {
+      "name": "gfx_blend_lut_prepare",
+      "static": true,
+      "loc": "graphics.c:740"
+     },
+     {
+      "name": "gfx_glyph_remove",
+      "static": true,
+      "loc": "graphics.c:762"
+     },
+     {
+      "name": "gfx_draw_glyph",
+      "static": true,
+      "loc": "graphics.c:823"
+     },
+     {
+      "name": "GFX_DrawString",
+      "static": false,
+      "loc": "graphics.c:854"
+     },
+     {
+      "name": "GFX_RequestCacheInvalidate",
+      "static": false,
+      "loc": "graphics.c:914"
+     },
+     {
+      "name": "GFX_CacheInvalidateDone",
+      "static": false,
+      "loc": "graphics.c:919"
+     },
+     {
+      "name": "GFX_ServiceCacheInvalidate",
+      "static": false,
+      "loc": "graphics.c:923"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/images.md",
+    "title": "images（images/images.c / images.h）",
+    "lines": 58,
+    "functions": [
+     {
+      "name": "img_IN_16x20",
+      "static": false,
+      "loc": "images.c:3"
+     },
+     {
+      "name": "img_FIRE_16x20",
+      "static": false,
+      "loc": "images.c:5"
+     },
+     {
+      "name": "img_FAN_16x16",
+      "static": false,
+      "loc": "images.c:7"
+     },
+     {
+      "name": "img_energy_16x20",
+      "static": false,
+      "loc": "images.c:9"
+     },
+     {
+      "name": "img_time_18x18",
+      "static": false,
+      "loc": "images.c:11"
+     },
+     {
+      "name": "img_DMM_DC_30x30",
+      "static": false,
+      "loc": "images.c:41"
+     },
+     {
+      "name": "img_dy_56x56",
+      "static": false,
+      "loc": "images.c:44"
+     },
+     {
+      "name": "img_sbq_56x56",
+      "static": false,
+      "loc": "images.c:45"
+     },
+     {
+      "name": "img_bxfsq_56x56",
+      "static": false,
+      "loc": "images.c:46"
+     },
+     {
+      "name": "img_wyb_56x56",
+      "static": false,
+      "loc": "images.c:47"
+     },
+     {
+      "name": "img_cgq_56x56",
+      "static": false,
+      "loc": "images.c:48"
+     },
+     {
+      "name": "img_jiaozhun_56x56",
+      "static": false,
+      "loc": "images.c:49"
+     },
+     {
+      "name": "img_sz_56x56",
+      "static": false,
+      "loc": "images.c:50"
+     },
+     {
+      "name": "img_xinxi_56x56",
+      "static": false,
+      "loc": "images.c:51"
+     },
+     {
+      "name": "img_pd_56x56",
+      "static": false,
+      "loc": "images.c:52"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/lcd_draw_api.md",
+    "title": "lcd_draw_api（lcd_draw_api.c / lcd_draw_api.h）",
+    "lines": 87,
+    "functions": [
+     {
+      "name": "LcdDraw_InitPool",
+      "static": false,
+      "loc": "lcd_draw_api.c:33"
+     },
+     {
+      "name": "LcdDraw_ReleaseMsg",
+      "static": false,
+      "loc": "lcd_draw_api.c:52"
+     },
+     {
+      "name": "lcd_draw_send_cmd",
+      "static": true,
+      "loc": "lcd_draw_api.c:61"
+     },
+     {
+      "name": "lcd_draw_clear_screen",
+      "static": false,
+      "loc": "lcd_draw_api.c:129"
+     },
+     {
+      "name": "lcd_draw_pixel",
+      "static": false,
+      "loc": "lcd_draw_api.c:134"
+     },
+     {
+      "name": "lcd_draw_line",
+      "static": false,
+      "loc": "lcd_draw_api.c:139"
+     },
+     {
+      "name": "lcd_draw_dotted_line",
+      "static": false,
+      "loc": "lcd_draw_api.c:144"
+     },
+     {
+      "name": "lcd_draw_rect",
+      "static": false,
+      "loc": "lcd_draw_api.c:151"
+     },
+     {
+      "name": "lcd_draw_round_rect",
+      "static": false,
+      "loc": "lcd_draw_api.c:158"
+     },
+     {
+      "name": "lcd_draw_circle",
+      "static": false,
+      "loc": "lcd_draw_api.c:165"
+     },
+     {
+      "name": "lcd_draw_ellipse",
+      "static": false,
+      "loc": "lcd_draw_api.c:170"
+     },
+     {
+      "name": "lcd_draw_image",
+      "static": false,
+      "loc": "lcd_draw_api.c:176"
+     },
+     {
+      "name": "lcd_draw_string",
+      "static": false,
+      "loc": "lcd_draw_api.c:181"
+     },
+     {
+      "name": "lcd_draw_data",
+      "static": false,
+      "loc": "lcd_draw_api.c:193"
+     },
+     {
+      "name": "lcd_draw_IsoscelesTriangle",
+      "static": false,
+      "loc": "lcd_draw_api.c:215"
+     },
+     {
+      "name": "flush_type",
+      "static": false,
+      "loc": "UserTask.h:57-70"
+     },
+     {
+      "name": "color",
+      "static": false,
+      "loc": "lcd_draw_api.c:203"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Drivers/lcd_orientation.md",
+    "title": "lcd_orientation（lcd_orientation.h）",
+    "lines": 52,
+    "functions": [],
+    "kind": "directory-overview"
+   }
+  ],
+  "UserCode/Gui": [
+   {
+    "doc": "docs/UserCode/Gui/gui.md",
+    "title": "gui（gui.h）",
+    "lines": 144,
+    "functions": [],
+    "kind": "directory-overview"
+   },
+   {
+    "doc": "docs/UserCode/Gui/gui_about.md",
+    "title": "gui_about（gui_about.c）",
+    "lines": 48,
+    "functions": [
+     {
+      "name": "about_draw",
+      "static": true,
+      "loc": "gui_about.c:15"
+     },
+     {
+      "name": "about_on_key",
+      "static": true,
+      "loc": "gui_about.c:38"
+     },
+     {
+      "name": "about_on_enter",
+      "static": true,
+      "loc": "gui_about.c:54"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Gui/gui_core.md",
+    "title": "gui_core（gui_core.c）",
+    "lines": 116,
+    "functions": [
+     {
+      "name": "gui_activate",
+      "static": true,
+      "loc": "gui_core.c:18"
+     },
+     {
+      "name": "Gui_Init",
+      "static": false,
+      "loc": "gui_core.c:39"
+     },
+     {
+      "name": "Gui_Navigate",
+      "static": false,
+      "loc": "gui_core.c:46"
+     },
+     {
+      "name": "Gui_Back",
+      "static": false,
+      "loc": "gui_core.c:56"
+     },
+     {
+      "name": "Gui_Dispatch",
+      "static": false,
+      "loc": "gui_core.c:67"
+     },
+     {
+      "name": "Gui_Tick",
+      "static": false,
+      "loc": "gui_core.c:76"
+     },
+     {
+      "name": "Gui_Redraw",
+      "static": false,
+      "loc": "gui_core.c:82"
+     },
+     {
+      "name": "Gui_Clear",
+      "static": false,
+      "loc": "gui_core.c:89"
+     },
+     {
+      "name": "Gui_Fill",
+      "static": false,
+      "loc": "gui_core.c:93"
+     },
+     {
+      "name": "Gui_RoundFill",
+      "static": false,
+      "loc": "gui_core.c:97"
+     },
+     {
+      "name": "Gui_RoundFrame",
+      "static": false,
+      "loc": "gui_core.c:101"
+     },
+     {
+      "name": "Gui_Line",
+      "static": false,
+      "loc": "gui_core.c:114"
+     },
+     {
+      "name": "Gui_TextWidth",
+      "static": false,
+      "loc": "gui_core.c:120"
+     },
+     {
+      "name": "Gui_Text",
+      "static": false,
+      "loc": "gui_core.c:150"
+     },
+     {
+      "name": "Gui_TextCenter",
+      "static": false,
+      "loc": "gui_core.c:158"
+     },
+     {
+      "name": "Gui_TextRight",
+      "static": false,
+      "loc": "gui_core.c:165"
+     },
+     {
+      "name": "Gui_Slider",
+      "static": false,
+      "loc": "gui_core.c:173"
+     },
+     {
+      "name": "Gui_Switch",
+      "static": false,
+      "loc": "gui_core.c:194"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Gui/gui_diag.md",
+    "title": "gui_diag（gui_diag.c）",
+    "lines": 72,
+    "functions": [
+     {
+      "name": "diag_probe_i2c",
+      "static": true,
+      "loc": "gui_diag.c:42"
+     },
+     {
+      "name": "diag_cal_count",
+      "static": true,
+      "loc": "gui_diag.c:64"
+     },
+     {
+      "name": "diag_build",
+      "static": true,
+      "loc": "gui_diag.c:82"
+     },
+     {
+      "name": "diag_draw",
+      "static": true,
+      "loc": "gui_diag.c:127"
+     },
+     {
+      "name": "diag_on_key",
+      "static": true,
+      "loc": "gui_diag.c:147"
+     },
+     {
+      "name": "diag_on_enter",
+      "static": true,
+      "loc": "gui_diag.c:160"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Gui/gui_home.md",
+    "title": "gui_home（gui_home.c）",
+    "lines": 73,
+    "functions": [
+     {
+      "name": "home_tile_x",
+      "static": true,
+      "loc": "gui_home.c:55"
+     },
+     {
+      "name": "home_tile_y",
+      "static": true,
+      "loc": "gui_home.c:59"
+     },
+     {
+      "name": "home_draw_tile",
+      "static": true,
+      "loc": "gui_home.c:64"
+     },
+     {
+      "name": "home_draw",
+      "static": true,
+      "loc": "gui_home.c:83"
+     },
+     {
+      "name": "home_activate",
+      "static": true,
+      "loc": "gui_home.c:95"
+     },
+     {
+      "name": "home_move",
+      "static": true,
+      "loc": "gui_home.c:115"
+     },
+     {
+      "name": "home_on_key",
+      "static": true,
+      "loc": "gui_home.c:131"
+     },
+     {
+      "name": "home_on_enter",
+      "static": true,
+      "loc": "gui_home.c:150"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Gui/gui_settings.md",
+    "title": "gui_settings（gui_settings.c）",
+    "lines": 165,
+    "functions": [
+     {
+      "name": "set_row_top",
+      "static": true,
+      "loc": "gui_settings.c:134"
+     },
+     {
+      "name": "set_row_height",
+      "static": true,
+      "loc": "gui_settings.c:144"
+     },
+     {
+      "name": "set_content_height",
+      "static": true,
+      "loc": "gui_settings.c:148"
+     },
+     {
+      "name": "set_row_visible",
+      "static": true,
+      "loc": "gui_settings.c:158"
+     },
+     {
+      "name": "set_get",
+      "static": true,
+      "loc": "gui_settings.c:166"
+     },
+     {
+      "name": "set_apply",
+      "static": true,
+      "loc": "gui_settings.c:203"
+     },
+     {
+      "name": "set_value_text",
+      "static": true,
+      "loc": "gui_settings.c:279"
+     },
+     {
+      "name": "set_draw_row",
+      "static": true,
+      "loc": "gui_settings.c:312"
+     },
+     {
+      "name": "set_draw_body",
+      "static": true,
+      "loc": "gui_settings.c:415"
+     },
+     {
+      "name": "set_draw_popup",
+      "static": true,
+      "loc": "gui_settings.c:426"
+     },
+     {
+      "name": "set_draw_toast",
+      "static": true,
+      "loc": "gui_settings.c:448"
+     },
+     {
+      "name": "set_repaint",
+      "static": true,
+      "loc": "gui_settings.c:459"
+     },
+     {
+      "name": "set_draw_confirm",
+      "static": true,
+      "loc": "gui_settings.c:465"
+     },
+     {
+      "name": "set_draw_all",
+      "static": true,
+      "loc": "gui_settings.c:583"
+     },
+     {
+      "name": "set_toast_show",
+      "static": true,
+      "loc": "gui_settings.c:554"
+     },
+     {
+      "name": "set_mark_dirty",
+      "static": true,
+      "loc": "gui_settings.c:561"
+     },
+     {
+      "name": "set_save_pending",
+      "static": true,
+      "loc": "gui_settings.c:566"
+     },
+     {
+      "name": "set_apply_hardware",
+      "static": true,
+      "loc": "gui_settings.c:489"
+     },
+     {
+      "name": "set_confirm_apply",
+      "static": true,
+      "loc": "gui_settings.c:509"
+     },
+     {
+      "name": "set_align_offset",
+      "static": true,
+      "loc": "gui_settings.c:593"
+     },
+     {
+      "name": "set_ensure_visible",
+      "static": true,
+      "loc": "gui_settings.c:618"
+     },
+     {
+      "name": "set_next_focus",
+      "static": true,
+      "loc": "gui_settings.c:635"
+     },
+     {
+      "name": "set_focus_move",
+      "static": true,
+      "loc": "gui_settings.c:650"
+     },
+     {
+      "name": "set_step",
+      "static": true,
+      "loc": "gui_settings.c:665"
+     },
+     {
+      "name": "set_enter",
+      "static": true,
+      "loc": "gui_settings.c:689"
+     },
+     {
+      "name": "set_popup_key",
+      "static": true,
+      "loc": "gui_settings.c:718"
+     },
+     {
+      "name": "set_confirm_key",
+      "static": true,
+      "loc": "gui_settings.c:525"
+     },
+     {
+      "name": "set_on_key",
+      "static": true,
+      "loc": "gui_settings.c:743"
+     },
+     {
+      "name": "set_on_enter",
+      "static": true,
+      "loc": "gui_settings.c:795"
+     },
+     {
+      "name": "set_on_exit",
+      "static": true,
+      "loc": "gui_settings.c:807"
+     },
+     {
+      "name": "set_on_tick",
+      "static": true,
+      "loc": "gui_settings.c:819"
+     }
+    ],
+    "kind": "component"
+   }
+  ],
+  "UserCode/Manager": [
+   {
+    "doc": "docs/UserCode/Manager/SwitchManager.md",
+    "title": "SwitchManager（SwitchManager.c / SwitchManager.h）",
+    "lines": 112,
+    "functions": [
+     {
+      "name": "PWM_SetDuty",
+      "static": true,
+      "loc": "SwitchManager.c:12"
+     },
+     {
+      "name": "PWM_SetBrightness",
+      "static": false,
+      "loc": "SwitchManager.c:30"
+     },
+     {
+      "name": "PWM_BrightnessService",
+      "static": false,
+      "loc": "SwitchManager.c:37"
+     },
+     {
+      "name": "PWM_SetFanDuty",
+      "static": false,
+      "loc": "SwitchManager.c:54"
+     },
+     {
+      "name": "OSC_Couple_Ctrl",
+      "static": false,
+      "loc": "SwitchManager.c:60"
+     },
+     {
+      "name": "OSC_Attenuation_Ctrl",
+      "static": false,
+      "loc": "SwitchManager.c:68"
+     },
+     {
+      "name": "OSC_Magnify_Ctrl",
+      "static": false,
+      "loc": "SwitchManager.c:76"
+     },
+     {
+      "name": "DMM_Switch_Mode",
+      "static": false,
+      "loc": "SwitchManager.c:122"
+     },
+     {
+      "name": "DMM_Res_Range_Ctrl",
+      "static": false,
+      "loc": "SwitchManager.c:175"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Manager/UserDefineManage.md",
+    "title": "UserDefineManage（UserDefineManage.c / UserDefineManage.h）",
+    "lines": 213,
+    "functions": [
+     {
+      "name": "UserParam_LoadAllValues",
+      "static": false,
+      "loc": "UserDefineManage.c:539"
+     },
+     {
+      "name": "UserParam_UpdateSingle",
+      "static": false,
+      "loc": "UserDefineManage.c:547"
+     },
+     {
+      "name": "UserParam_ResetToDefault",
+      "static": false,
+      "loc": "UserDefineManage.c:555"
+     },
+     {
+      "name": "UserParam_SaveAllValues",
+      "static": false,
+      "loc": "UserDefineManage.c:563"
+     },
+     {
+      "name": "UserParam_ResetCalibrationDefaults",
+      "static": false,
+      "loc": "UserDefineManage.c:589"
+     },
+     {
+      "name": "UserParam_ResetAllDefaults",
+      "static": false,
+      "loc": "UserDefineManage.c:595"
+     },
+     {
+      "name": "UserParam_IsDefault",
+      "static": false,
+      "loc": "UserDefineManage.c:601"
+     },
+     {
+      "name": "Process_Default_Data",
+      "static": false,
+      "loc": "UserDefineManage.c:433"
+     },
+     {
+      "name": "Process_Current_Data",
+      "static": false,
+      "loc": "UserDefineManage.c:608"
+     },
+     {
+      "name": "Write_Current_Data",
+      "static": false,
+      "loc": "UserDefineManage.c:616"
+     },
+     {
+      "name": "Param_MutexInit",
+      "static": true,
+      "loc": "UserDefineManage.c:197"
+     },
+     {
+      "name": "Param_Lock",
+      "static": true,
+      "loc": "UserDefineManage.c:204"
+     },
+     {
+      "name": "Param_Unlock",
+      "static": true,
+      "loc": "UserDefineManage.c:212"
+     },
+     {
+      "name": "UserParam_LoadAllValues_NoLock",
+      "static": true,
+      "loc": "UserDefineManage.c:224"
+     },
+     {
+      "name": "UserParam_UpdateSingle_NoLock",
+      "static": true,
+      "loc": "UserDefineManage.c:290"
+     },
+     {
+      "name": "UserParam_ResetToDefault_NoLock",
+      "static": true,
+      "loc": "UserDefineManage.c:339"
+     },
+     {
+      "name": "UserParam_SaveAllValues_NoLock",
+      "static": true,
+      "loc": "UserDefineManage.c:385"
+     },
+     {
+      "name": "Process_Current_Data_NoLock",
+      "static": true,
+      "loc": "UserDefineManage.c:468"
+     },
+     {
+      "name": "Write_Current_Data_NoLock",
+      "static": true,
+      "loc": "UserDefineManage.c:508"
+     },
+     {
+      "name": "Param_RestoreRange",
+      "static": true,
+      "loc": "UserDefineManage.c:572"
+     }
+    ],
+    "kind": "component"
+   }
+  ],
+  "UserCode/Task": [
+   {
+    "doc": "docs/UserCode/Task/AwgTask.md",
+    "title": "波形发生器任务（AwgTask.c）",
+    "lines": 106,
+    "functions": [
+     {
+      "name": "DrawAwgMainBasicElement",
+      "static": true,
+      "loc": "APP/AwgTask.c:280"
+     },
+     {
+      "name": "DrawLeftColumn",
+      "static": true,
+      "loc": "APP/AwgTask.c:354"
+     },
+     {
+      "name": "DrawWavePreview",
+      "static": true,
+      "loc": "APP/AwgTask.c:394"
+     },
+     {
+      "name": "DrawIndiccateBox",
+      "static": true,
+      "loc": "APP/AwgTask.c:410"
+     },
+     {
+      "name": "calc_render_params",
+      "static": true,
+      "loc": "APP/AwgTask.c:440"
+     },
+     {
+      "name": "GenerateWave",
+      "static": true,
+      "loc": "APP/AwgTask.c:425"
+     },
+     {
+      "name": "awg_digit_handler",
+      "static": true,
+      "loc": "APP/AwgTask.c:697"
+     },
+     {
+      "name": "awg_main_page_handler",
+      "static": false,
+      "loc": "APP/AwgTask.c:467"
+     },
+     {
+      "name": "param_select_handler",
+      "static": false,
+      "loc": "APP/AwgTask.c:540"
+     },
+     {
+      "name": "freq_digit_handler",
+      "static": false,
+      "loc": "APP/AwgTask.c:756"
+     },
+     {
+      "name": "duty_digit_handler",
+      "static": false,
+      "loc": "APP/AwgTask.c:761"
+     },
+     {
+      "name": "amp_digit_handler",
+      "static": false,
+      "loc": "APP/AwgTask.c:766"
+     },
+     {
+      "name": "bias_digit_handler",
+      "static": false,
+      "loc": "APP/AwgTask.c:771"
+     },
+     {
+      "name": "Start_AwgTask",
+      "static": false,
+      "loc": "APP/AwgTask.c:791"
+     },
+     {
+      "name": "Suspend_AwgTask",
+      "static": false,
+      "loc": "APP/AwgTask.c:809"
+     },
+     {
+      "name": "Resume_AwgTask",
+      "static": false,
+      "loc": "APP/AwgTask.c:819"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/CalibrateTask.md",
+    "title": "CalibrateTask（APP/CalibrateTask.c / UserTask.h）",
+    "lines": 75,
+    "functions": [
+     {
+      "name": "DrawCalMainBasicElement",
+      "static": true,
+      "loc": "CalibrateTask.c:108"
+     },
+     {
+      "name": "cal_main_page_handler",
+      "static": false,
+      "loc": "CalibrateTask.c:122"
+     },
+     {
+      "name": "Start_CalibrateTask",
+      "static": false,
+      "loc": "CalibrateTask.c:170"
+     },
+     {
+      "name": "Calibrate_ReturnToMain",
+      "static": false,
+      "loc": "CalibrateTask.c:193"
+     },
+     {
+      "name": "Suspend_CalibrateTask",
+      "static": false,
+      "loc": "CalibrateTask.c:203"
+     },
+     {
+      "name": "Resume_CalibrateTask",
+      "static": false,
+      "loc": "CalibrateTask.c:209"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/DmmCoreTask.md",
+    "title": "万用表核心任务（DmmCoreTask.c）",
+    "lines": 139,
+    "functions": [
+     {
+      "name": "DMM_ADC_Init",
+      "static": false,
+      "loc": "APP/DmmCoreTask.c:871"
+     },
+     {
+      "name": "DMM_ADC_DeInit",
+      "static": false,
+      "loc": "APP/DmmCoreTask.c:949"
+     },
+     {
+      "name": "dmm_start_capture",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:766"
+     },
+     {
+      "name": "CB_DMM_ADC_ConvCpltCallback",
+      "static": false,
+      "loc": "APP/DmmCoreTask.c:1041"
+     },
+     {
+      "name": "trimmed_sum_stride",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:992"
+     },
+     {
+      "name": "iir_filter",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:979"
+     },
+     {
+      "name": "dmm_res_compute",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:464"
+     },
+     {
+      "name": "dmm_res_autorange",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:568"
+     },
+     {
+      "name": "dmm_switch_res_range",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:550"
+     },
+     {
+      "name": "dmm_rel_toggle",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:522"
+     },
+     {
+      "name": "dmm_goto_page",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:783"
+     },
+     {
+      "name": "dmm_common_page_handler",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:835"
+     },
+     {
+      "name": "DrawDmmMainBasicElement",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:294"
+     },
+     {
+      "name": "DMM_Draw_Single_Box",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:218"
+     },
+     {
+      "name": "DMM_Draw_Mode_Boxes",
+      "static": false,
+      "loc": "APP/DmmCoreTask.c:256"
+     },
+     {
+      "name": "Hold_ctrl",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:279"
+     },
+     {
+      "name": "dmm_clear_data_area",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:400"
+     },
+     {
+      "name": "dmm_redraw_units",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:423"
+     },
+     {
+      "name": "dmm_draw_range_label",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:475"
+     },
+     {
+      "name": "dmm_draw_rel_indicator",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:511"
+     },
+     {
+      "name": "dmm_take_text",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:450"
+     },
+     {
+      "name": "Refresh_Voltage",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:589"
+     },
+     {
+      "name": "Refresh_Curerrent",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:623"
+     },
+     {
+      "name": "Refresh_Resistance",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:657"
+     },
+     {
+      "name": "Refresh_Diode",
+      "static": true,
+      "loc": "APP/DmmCoreTask.c:709"
+     },
+     {
+      "name": "Start_DmmCoreTask",
+      "static": false,
+      "loc": "APP/DmmCoreTask.c:129"
+     },
+     {
+      "name": "Resume_DmmTask",
+      "static": false,
+      "loc": "APP/DmmCoreTask.c:1107"
+     },
+     {
+      "name": "Suspend_DmmTask",
+      "static": false,
+      "loc": "APP/DmmCoreTask.c:1167"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/DpsCoreTask.md",
+    "title": "DpsCoreTask（APP/DpsCoreTask.c / UserTask.h 中的 DPS 声明）",
+    "lines": 232,
+    "functions": [
+     {
+      "name": "formatFloatMessage",
+      "static": false,
+      "loc": "DpsCoreTask.c:454"
+     },
+     {
+      "name": "formatTempMessage",
+      "static": false,
+      "loc": "DpsCoreTask.c:470"
+     },
+     {
+      "name": "formatOutputMessage",
+      "static": false,
+      "loc": "DpsCoreTask.c:483"
+     },
+     {
+      "name": "formatGraphValue",
+      "static": true,
+      "loc": "DpsCoreTask.c:496"
+     },
+     {
+      "name": "DPS_UpdateEnergyPeriod",
+      "static": true,
+      "loc": "DpsCoreTask.c:511"
+     },
+     {
+      "name": "DPS_Cal_CaptureStart",
+      "static": false,
+      "loc": "DpsCoreTask.c:531"
+     },
+     {
+      "name": "DPS_Cal_CaptureStop",
+      "static": false,
+      "loc": "DpsCoreTask.c:544"
+     },
+     {
+      "name": "CB_DPS_ADC_ConvCpltCallback",
+      "static": false,
+      "loc": "DpsCoreTask.c:561"
+     },
+     {
+      "name": "DPS_ADC_Init",
+      "static": false,
+      "loc": "DpsCoreTask.c:1411"
+     },
+     {
+      "name": "DPS_ADC_DeInit",
+      "static": false,
+      "loc": "DpsCoreTask.c:1481"
+     },
+     {
+      "name": "Dps_ResetOutputAndWriteDac",
+      "static": true,
+      "loc": "DpsCoreTask.c:649"
+     },
+     {
+      "name": "Dps_TurnOutputOn",
+      "static": true,
+      "loc": "DpsCoreTask.c:665"
+     },
+     {
+      "name": "Dps_TurnOutputOff",
+      "static": true,
+      "loc": "DpsCoreTask.c:681"
+     },
+     {
+      "name": "Dps_DrawProtectDialog",
+      "static": true,
+      "loc": "DpsCoreTask.c:696"
+     },
+     {
+      "name": "digit_page_handler",
+      "static": true,
+      "loc": "DpsCoreTask.c:733"
+     },
+     {
+      "name": "volt_digit_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:832"
+     },
+     {
+      "name": "curr_digit_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:842"
+     },
+     {
+      "name": "apply_quick_set_by_index",
+      "static": true,
+      "loc": "DpsCoreTask.c:853"
+     },
+     {
+      "name": "Start_DpsCoreTask",
+      "static": false,
+      "loc": "DpsCoreTask.c:880"
+     },
+     {
+      "name": "Start_PIDTask",
+      "static": false,
+      "loc": "DpsCoreTask.c:1599"
+     },
+     {
+      "name": "DrawBar",
+      "static": true,
+      "loc": "DpsCoreTask.c:952"
+     },
+     {
+      "name": "DrawDpsMainBasicElement",
+      "static": true,
+      "loc": "DpsCoreTask.c:976"
+     },
+     {
+      "name": "DrawQuickSetPage",
+      "static": true,
+      "loc": "DpsCoreTask.c:1070"
+     },
+     {
+      "name": "DrawGraphPowerChip",
+      "static": true,
+      "loc": "DpsCoreTask.c:1653"
+     },
+     {
+      "name": "DrawDpsGraphPage",
+      "static": true,
+      "loc": "DpsCoreTask.c:1695"
+     },
+     {
+      "name": "UpdateStatusBarInfo",
+      "static": true,
+      "loc": "DpsCoreTask.c:1126"
+     },
+     {
+      "name": "UpdateLableValues",
+      "static": true,
+      "loc": "DpsCoreTask.c:1148"
+     },
+     {
+      "name": "dps_main_page_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:1200"
+     },
+     {
+      "name": "quick_menu_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:1293"
+     },
+     {
+      "name": "dps_graph_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:1750"
+     },
+     {
+      "name": "dps_main_page_refresh_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:1821"
+     },
+     {
+      "name": "dsp_graph_page_refresh_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:1848"
+     },
+     {
+      "name": "dps_digit_page_refresh_handler",
+      "static": false,
+      "loc": "DpsCoreTask.c:1874"
+     },
+     {
+      "name": "Suspend_DpsCoreTask",
+      "static": false,
+      "loc": "DpsCoreTask.c:1501"
+     },
+     {
+      "name": "Resume_DpsCoreTask",
+      "static": false,
+      "loc": "DpsCoreTask.c:1529"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/DpsGraph.md",
+    "title": "DpsGraph（DpsGraph.c / DpsGraph.h）",
+    "lines": 80,
+    "functions": [
+     {
+      "name": "sample_value",
+      "static": true,
+      "loc": "DpsGraph.c:131"
+     },
+     {
+      "name": "nice_step",
+      "static": true,
+      "loc": "DpsGraph.c:142"
+     },
+     {
+      "name": "axis_make_labels",
+      "static": true,
+      "loc": "DpsGraph.c:162"
+     },
+     {
+      "name": "axis_update",
+      "static": true,
+      "loc": "DpsGraph.c:185"
+     },
+     {
+      "name": "column_index",
+      "static": true,
+      "loc": "DpsGraph.c:269"
+     },
+     {
+      "name": "value_to_y",
+      "static": true,
+      "loc": "DpsGraph.c:278"
+     },
+     {
+      "name": "text_width",
+      "static": true,
+      "loc": "DpsGraph.c:287"
+     },
+     {
+      "name": "draw_label",
+      "static": true,
+      "loc": "DpsGraph.c:299"
+     },
+     {
+      "name": "labels_refresh",
+      "static": true,
+      "loc": "DpsGraph.c:307"
+     },
+     {
+      "name": "draw_value_tag",
+      "static": true,
+      "loc": "DpsGraph.c:328"
+     },
+     {
+      "name": "render_curves",
+      "static": true,
+      "loc": "DpsGraph.c:382"
+     },
+     {
+      "name": "DpsGraph_Reset",
+      "static": false,
+      "loc": "DpsGraph.c:97"
+     },
+     {
+      "name": "DpsGraph_Sample",
+      "static": false,
+      "loc": "DpsGraph.c:113"
+     },
+     {
+      "name": "DpsGraph_DrawChrome",
+      "static": false,
+      "loc": "DpsGraph.c:487"
+     },
+     {
+      "name": "DpsGraph_DrawFrame",
+      "static": false,
+      "loc": "DpsGraph.c:492"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/DpsSafety.md",
+    "title": "DpsSafety（DpsSafety.c / DpsSafety.h）",
+    "lines": 106,
+    "functions": [
+     {
+      "name": "counters_clear",
+      "static": true,
+      "loc": "DpsSafety.c:47"
+     },
+     {
+      "name": "rearm",
+      "static": true,
+      "loc": "DpsSafety.c:58"
+     },
+     {
+      "name": "cond_track",
+      "static": true,
+      "loc": "DpsSafety.c:66"
+     },
+     {
+      "name": "margin_of",
+      "static": true,
+      "loc": "DpsSafety.c:79"
+     },
+     {
+      "name": "DpsSafety_SetScanMode",
+      "static": false,
+      "loc": "DpsSafety.c:88"
+     },
+     {
+      "name": "DpsSafety_Disarm",
+      "static": false,
+      "loc": "DpsSafety.c:97"
+     },
+     {
+      "name": "DpsSafety_Reset",
+      "static": false,
+      "loc": "DpsSafety.c:104"
+     },
+     {
+      "name": "DpsSafety_ClearFault",
+      "static": false,
+      "loc": "DpsSafety.c:114"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/DsoCoreTask.md",
+    "title": "DsoCoreTask（DsoCoreTask.c / DsoCoreTask.h）",
+    "lines": 229,
+    "functions": [
+     {
+      "name": "Start_DsoCoreTask",
+      "static": false,
+      "loc": "DsoCoreTask.c:336"
+     },
+     {
+      "name": "Dso_StartCapture",
+      "static": true,
+      "loc": "DsoCoreTask.c:261"
+     },
+     {
+      "name": "Dso_RestartAcquisition",
+      "static": true,
+      "loc": "DsoCoreTask.c:295"
+     },
+     {
+      "name": "Dso_ResumeRunning",
+      "static": true,
+      "loc": "DsoCoreTask.c:319"
+     },
+     {
+      "name": "Suspend_DsoCoreTask",
+      "static": false,
+      "loc": "DsoCoreTask.c:1300"
+     },
+     {
+      "name": "Resume_DsoCoreTask",
+      "static": false,
+      "loc": "DsoCoreTask.c:1317"
+     },
+     {
+      "name": "CB_Trigger_CaptureCallback",
+      "static": false,
+      "loc": "DsoCoreTask.c:167"
+     },
+     {
+      "name": "CB_DSO_TIM11_UpdateCallback",
+      "static": false,
+      "loc": "DsoCoreTask.c:182"
+     },
+     {
+      "name": "CB_ADC_HalfConvCplt",
+      "static": false,
+      "loc": "DsoCoreTask.c:193"
+     },
+     {
+      "name": "CB_DSO_ADC_ConvCplt",
+      "static": false,
+      "loc": "DsoCoreTask.c:212"
+     },
+     {
+      "name": "dso_dma_cplt_cb",
+      "static": true,
+      "loc": "DsoCoreTask.c:234"
+     },
+     {
+      "name": "dso_dma_half_cb",
+      "static": true,
+      "loc": "DsoCoreTask.c:239"
+     },
+     {
+      "name": "dso_dma_error_cb",
+      "static": true,
+      "loc": "DsoCoreTask.c:244"
+     },
+     {
+      "name": "dso_dma_bind_callbacks",
+      "static": true,
+      "loc": "DsoCoreTask.c:249"
+     },
+     {
+      "name": "TriggerHandler",
+      "static": true,
+      "loc": "DsoCoreTask.c:650"
+     },
+     {
+      "name": "TriggerVoltage_Set",
+      "static": false,
+      "loc": "DsoCoreTask.c:668"
+     },
+     {
+      "name": "Software_Trigger_FineTune",
+      "static": true,
+      "loc": "DsoCoreTask.c:693"
+     },
+     {
+      "name": "SortRawSamplesToBuffer",
+      "static": true,
+      "loc": "DsoCoreTask.c:821"
+     },
+     {
+      "name": "CatmullRomInterp",
+      "static": true,
+      "loc": "DsoCoreTask.c:858"
+     },
+     {
+      "name": "ApplyStretchToBuffer",
+      "static": true,
+      "loc": "DsoCoreTask.c:898"
+     },
+     {
+      "name": "Current_Original_Offset",
+      "static": true,
+      "loc": "DsoCoreTask.c:880"
+     },
+     {
+      "name": "DSO_BuildShowBuffer",
+      "static": false,
+      "loc": "DsoCoreTask.c:960"
+     },
+     {
+      "name": "Calculate_WaveParas",
+      "static": true,
+      "loc": "DsoCoreTask.c:997"
+     },
+     {
+      "name": "DrawDsoMainBasicElement",
+      "static": true,
+      "loc": "DsoCoreTask.c:449"
+     },
+     {
+      "name": "Refresh_DSO_Waveform",
+      "static": true,
+      "loc": "DsoCoreTask.c:488"
+     },
+     {
+      "name": "Refresh_WaveInfo",
+      "static": false,
+      "loc": "DsoCoreTask.c:621"
+     },
+     {
+      "name": "format_frequency",
+      "static": true,
+      "loc": "DsoCoreTask.c:1041"
+     },
+     {
+      "name": "format_percentage",
+      "static": true,
+      "loc": "DsoCoreTask.c:1070"
+     },
+     {
+      "name": "format_voltage",
+      "static": true,
+      "loc": "DsoCoreTask.c:1097"
+     },
+     {
+      "name": "Calculat_ZoomFactors",
+      "static": true,
+      "loc": "DsoCoreTask.c:752"
+     },
+     {
+      "name": "Div_Set",
+      "static": false,
+      "loc": "DsoCoreTask.c:777"
+     },
+     {
+      "name": "TimeBase_Set",
+      "static": false,
+      "loc": "DsoCoreTask.c:782"
+     },
+     {
+      "name": "DSO_ADC_SetMulti",
+      "static": false,
+      "loc": "DsoCoreTask.c:1156"
+     },
+     {
+      "name": "dso_adc_config",
+      "static": true,
+      "loc": "DsoCoreTask.c:1166"
+     },
+     {
+      "name": "DSO_ADC_Init",
+      "static": false,
+      "loc": "DsoCoreTask.c:1211"
+     },
+     {
+      "name": "DSO_ADC_DeInit",
+      "static": false,
+      "loc": "DsoCoreTask.c:1274"
+     },
+     {
+      "name": "dso_main_page_handler",
+      "static": true,
+      "loc": "DsoCoreTask.c:1419"
+     },
+     {
+      "name": "dso_setting_page_handler",
+      "static": true,
+      "loc": "DsoCoreTask.c:1518"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/DsoSources.md",
+    "title": "DsoSources（DsoSources.c）",
+    "lines": 140,
+    "functions": [],
+    "kind": "directory-overview"
+   },
+   {
+    "doc": "docs/UserCode/Task/FileService.md",
+    "title": "FileService（FileService.c）",
+    "lines": 80,
+    "functions": [
+     {
+      "name": "fs_norm",
+      "static": true,
+      "loc": "FileService.c:46"
+     },
+     {
+      "name": "fs_map_result",
+      "static": true,
+      "loc": "FileService.c:84"
+     },
+     {
+      "name": "FileService_InvalidateGfx",
+      "static": false,
+      "loc": "FileService.c:100"
+     },
+     {
+      "name": "FileService_GetCapacity",
+      "static": false,
+      "loc": "FileService.c:115"
+     },
+     {
+      "name": "fs_list",
+      "static": true,
+      "loc": "FileService.c:137"
+     },
+     {
+      "name": "fs_read",
+      "static": true,
+      "loc": "FileService.c:214"
+     },
+     {
+      "name": "fs_write",
+      "static": true,
+      "loc": "FileService.c:258"
+     },
+     {
+      "name": "fs_delete",
+      "static": true,
+      "loc": "FileService.c:313"
+     },
+     {
+      "name": "fs_rename",
+      "static": true,
+      "loc": "FileService.c:339"
+     },
+     {
+      "name": "fs_mkdir",
+      "static": true,
+      "loc": "FileService.c:369"
+     },
+     {
+      "name": "fs_stat",
+      "static": true,
+      "loc": "FileService.c:390"
+     },
+     {
+      "name": "fs_info",
+      "static": true,
+      "loc": "FileService.c:416"
+     },
+     {
+      "name": "FileService_Handle",
+      "static": false,
+      "loc": "FileService.c:429"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/GuiTask.md",
+    "title": "GuiTask（gui_task.c + UserTask.h 尾声声明）",
+    "lines": 88,
+    "functions": [
+     {
+      "name": "gui_key_ignored",
+      "static": true,
+      "loc": "gui_task.c:26"
+     },
+     {
+      "name": "Start_GuiTask",
+      "static": false,
+      "loc": "gui_task.c:70"
+     },
+     {
+      "name": "Suspend_GuiTask",
+      "static": false,
+      "loc": "gui_task.c:92"
+     },
+     {
+      "name": "Resume_GuiTask",
+      "static": false,
+      "loc": "gui_task.c:97"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/IndevDetectTask.md",
+    "title": "IndevDetectTask（IndevDetectTask.c）",
+    "lines": 80,
+    "functions": [
+     {
+      "name": "Start_IndevDetectTask",
+      "static": false,
+      "loc": "IndevDetectTask.c:32"
+     },
+     {
+      "name": "StartBeezer",
+      "static": false,
+      "loc": "IndevDetectTask.c:75"
+     },
+     {
+      "name": "Suspend_IndevDetectTask",
+      "static": false,
+      "loc": "IndevDetectTask.c:81"
+     },
+     {
+      "name": "Resume_IndevDetectTask",
+      "static": false,
+      "loc": "IndevDetectTask.c:87"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/InitTask.md",
+    "title": "InitTask（InitTask.c / UserTask.h）",
+    "lines": 85,
+    "functions": [
+     {
+      "name": "Start_InitTask",
+      "static": false,
+      "loc": "InitTask.c:61"
+     },
+     {
+      "name": "Sys_Init",
+      "static": true,
+      "loc": "InitTask.c:137"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/LcdFlushTask.md",
+    "title": "LcdFlushTask（LcdFlushTask.c / UserTask.h）",
+    "lines": 66,
+    "functions": [
+     {
+      "name": "Start_LcdFlushTask",
+      "static": false,
+      "loc": "LcdFlushTask.c:36"
+     },
+     {
+      "name": "CLEAR_SCREEN",
+      "static": false,
+      "loc": "LcdFlushTask.c:60"
+     },
+     {
+      "name": "DRAW_PIXEL",
+      "static": false,
+      "loc": "LcdFlushTask.c:63"
+     },
+     {
+      "name": "DRAW_LINE",
+      "static": false,
+      "loc": "LcdFlushTask.c:66"
+     },
+     {
+      "name": "DRAW_DOTTED_LINE",
+      "static": false,
+      "loc": "LcdFlushTask.c:70"
+     },
+     {
+      "name": "DRAW_RECT",
+      "static": false,
+      "loc": "LcdFlushTask.c:75"
+     },
+     {
+      "name": "DRAW_ROUND_RECT",
+      "static": false,
+      "loc": "LcdFlushTask.c:80"
+     },
+     {
+      "name": "DRAW_CIRCLE",
+      "static": false,
+      "loc": "LcdFlushTask.c:85"
+     },
+     {
+      "name": "DRAW_ELLIPSE",
+      "static": false,
+      "loc": "LcdFlushTask.c:89"
+     },
+     {
+      "name": "DRAW_IMAGE",
+      "static": false,
+      "loc": "LcdFlushTask.c:93"
+     },
+     {
+      "name": "DRAW_STRING",
+      "static": false,
+      "loc": "LcdFlushTask.c:98"
+     },
+     {
+      "name": "DRAW_DATA",
+      "static": false,
+      "loc": "LcdFlushTask.c:104"
+     },
+     {
+      "name": "DRAW_IsoscelesTriangle",
+      "static": false,
+      "loc": "LcdFlushTask.c:114"
+     },
+     {
+      "name": "default",
+      "static": false,
+      "loc": "LcdFlushTask.c:118"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/OtaService.md",
+    "title": "OtaService（OtaService.c/OtaService.h）",
+    "lines": 109,
+    "functions": [
+     {
+      "name": "crc_init",
+      "static": true,
+      "loc": "OtaService.c:56"
+     },
+     {
+      "name": "crc_update",
+      "static": true,
+      "loc": "OtaService.c:70"
+     },
+     {
+      "name": "app_image_size",
+      "static": true,
+      "loc": "OtaService.c:84"
+     },
+     {
+      "name": "read_record",
+      "static": true,
+      "loc": "OtaService.c:88"
+     },
+     {
+      "name": "next_token",
+      "static": true,
+      "loc": "OtaService.c:101"
+     },
+     {
+      "name": "head_from_file",
+      "static": true,
+      "loc": "OtaService.c:113"
+     },
+     {
+      "name": "write_bootok",
+      "static": true,
+      "loc": "OtaService.c:130"
+     },
+     {
+      "name": "write_req",
+      "static": true,
+      "loc": "OtaService.c:157"
+     },
+     {
+      "name": "snapshot_current",
+      "static": true,
+      "loc": "OtaService.c:182"
+     },
+     {
+      "name": "Ota_BootConfirm",
+      "static": false,
+      "loc": "OtaService.c:222"
+     },
+     {
+      "name": "ota_info",
+      "static": true,
+      "loc": "OtaService.c:248"
+     },
+     {
+      "name": "ota_begin",
+      "static": true,
+      "loc": "OtaService.c:285"
+     },
+     {
+      "name": "ota_data",
+      "static": true,
+      "loc": "OtaService.c:336"
+     },
+     {
+      "name": "ota_commit",
+      "static": true,
+      "loc": "OtaService.c:373"
+     },
+     {
+      "name": "ota_abort",
+      "static": true,
+      "loc": "OtaService.c:401"
+     },
+     {
+      "name": "ota_rollback",
+      "static": true,
+      "loc": "OtaService.c:411"
+     },
+     {
+      "name": "Ota_Handle",
+      "static": false,
+      "loc": "OtaService.c:425"
+     },
+     {
+      "name": "Ota_RebootPending",
+      "static": false,
+      "loc": "OtaService.c:452"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/PageSelectTask.md",
+    "title": "PageSelectTask（PageSelectTask.c）",
+    "lines": 69,
+    "functions": [
+     {
+      "name": "Start_PageSelectTask",
+      "static": false,
+      "loc": "PageSelectTask.c:34"
+     },
+     {
+      "name": "SuspendTask",
+      "static": true,
+      "loc": "PageSelectTask.c:72"
+     },
+     {
+      "name": "ResumeTask",
+      "static": true,
+      "loc": "PageSelectTask.c:86"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/PdTask.md",
+    "title": "USB PD 检测与诱骗任务（PdTask.c）",
+    "lines": 80,
+    "functions": [
+     {
+      "name": "pd_draw_badges",
+      "static": true,
+      "loc": "APP/PdTask.c:107"
+     },
+     {
+      "name": "pd_draw_chip",
+      "static": true,
+      "loc": "APP/PdTask.c:125"
+     },
+     {
+      "name": "pd_draw_page",
+      "static": true,
+      "loc": "APP/PdTask.c:147"
+     },
+     {
+      "name": "pd_draw_value",
+      "static": true,
+      "loc": "APP/PdTask.c:181"
+     },
+     {
+      "name": "pd_draw_status",
+      "static": true,
+      "loc": "APP/PdTask.c:190"
+     },
+     {
+      "name": "pd_update_status_text",
+      "static": true,
+      "loc": "APP/PdTask.c:200"
+     },
+     {
+      "name": "pd_refresh",
+      "static": true,
+      "loc": "APP/PdTask.c:248"
+     },
+     {
+      "name": "pd_go_home",
+      "static": true,
+      "loc": "APP/PdTask.c:318"
+     },
+     {
+      "name": "pd_select",
+      "static": true,
+      "loc": "APP/PdTask.c:324"
+     },
+     {
+      "name": "pd_show_notice",
+      "static": true,
+      "loc": "APP/PdTask.c:346"
+     },
+     {
+      "name": "pd_apply",
+      "static": true,
+      "loc": "APP/PdTask.c:354"
+     },
+     {
+      "name": "pd_key_handler",
+      "static": true,
+      "loc": "APP/PdTask.c:383"
+     },
+     {
+      "name": "Start_PdTask",
+      "static": false,
+      "loc": "APP/PdTask.c:400"
+     },
+     {
+      "name": "Suspend_PdTask",
+      "static": false,
+      "loc": "APP/PdTask.c:432"
+     },
+     {
+      "name": "Resume_PdTask",
+      "static": false,
+      "loc": "APP/PdTask.c:437"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/SensorTask.md",
+    "title": "SensorTask（SensorTask.c / UserTask.h）",
+    "lines": 75,
+    "functions": [
+     {
+      "name": "Start_SensorTask",
+      "static": false,
+      "loc": "SensorTask.c:55"
+     },
+     {
+      "name": "Fan_GetDutyCycle",
+      "static": true,
+      "loc": "SensorTask.c:92"
+     },
+     {
+      "name": "FAN_Regulation",
+      "static": true,
+      "loc": "SensorTask.c:133"
+     },
+     {
+      "name": "SleepingProcess",
+      "static": true,
+      "loc": "SensorTask.c:138"
+     },
+     {
+      "name": "Sensor_ResetIdleTimer",
+      "static": false,
+      "loc": "SensorTask.c:151"
+     },
+     {
+      "name": "WakeUp",
+      "static": false,
+      "loc": "SensorTask.c:155"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/SerialCoreTask.md",
+    "title": "SerialCoreTask（SerialCoreTask.c/SerialCoreTask.h）",
+    "lines": 97,
+    "functions": [
+     {
+      "name": "Serial_ReplyStatus",
+      "static": true,
+      "loc": "SerialCoreTask.c:36"
+     },
+     {
+      "name": "bt_cfg_load",
+      "static": true,
+      "loc": "SerialCoreTask.c:42"
+     },
+     {
+      "name": "bt_cfg_save",
+      "static": true,
+      "loc": "SerialCoreTask.c:61"
+     },
+     {
+      "name": "Serial_HandleSysInfo",
+      "static": true,
+      "loc": "SerialCoreTask.c:75"
+     },
+     {
+      "name": "Serial_HandleParam",
+      "static": true,
+      "loc": "SerialCoreTask.c:105"
+     },
+     {
+      "name": "Serial_Handle",
+      "static": true,
+      "loc": "SerialCoreTask.c:138"
+     },
+     {
+      "name": "Serial_RebootIfPending",
+      "static": true,
+      "loc": "SerialCoreTask.c:206"
+     },
+     {
+      "name": "Serial_Init",
+      "static": false,
+      "loc": "SerialCoreTask.c:215"
+     },
+     {
+      "name": "Start_SerialCoreTask",
+      "static": false,
+      "loc": "SerialCoreTask.c:220"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/SerialLink.md",
+    "title": "SerialLink（SerialLink.c）",
+    "lines": 59,
+    "functions": [
+     {
+      "name": "link_send_usb",
+      "static": true,
+      "loc": "SerialLink.c:31"
+     },
+     {
+      "name": "SerialLink_UsbRx",
+      "static": false,
+      "loc": "SerialLink.c:54"
+     },
+     {
+      "name": "bt_rx_drain",
+      "static": true,
+      "loc": "SerialLink.c:75"
+     },
+     {
+      "name": "bt_rx_start",
+      "static": true,
+      "loc": "SerialLink.c:92"
+     },
+     {
+      "name": "link_send_bt",
+      "static": true,
+      "loc": "SerialLink.c:118"
+     },
+     {
+      "name": "SerialLink_GetBtBaud",
+      "static": false,
+      "loc": "SerialLink.c:141"
+     },
+     {
+      "name": "SerialLink_SetBtBaud",
+      "static": false,
+      "loc": "SerialLink.c:145"
+     },
+     {
+      "name": "SerialLink_Init",
+      "static": false,
+      "loc": "SerialLink.c:162"
+     },
+     {
+      "name": "SerialLink_Send",
+      "static": false,
+      "loc": "SerialLink.c:169"
+     },
+     {
+      "name": "USART3_IRQHandler",
+      "static": false,
+      "loc": "SerialLink.c:183"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/SerialProto.md",
+    "title": "SerialProto（SerialProto.c）",
+    "lines": 70,
+    "functions": [
+     {
+      "name": "proto_crc16",
+      "static": true,
+      "loc": "SerialProto.c:64"
+     },
+     {
+      "name": "proto_drop_first",
+      "static": true,
+      "loc": "SerialProto.c:83"
+     },
+     {
+      "name": "SerialProto_Feed",
+      "static": false,
+      "loc": "SerialProto.c:93"
+     },
+     {
+      "name": "SerialProto_Send",
+      "static": false,
+      "loc": "SerialProto.c:191"
+     }
+    ],
+    "kind": "component"
+   },
+   {
+    "doc": "docs/UserCode/Task/UserTask.h.md",
+    "title": "UserTask.h（Task 层总头文件）",
+    "lines": 91,
+    "functions": [
+     {
+      "name": "LcdFlushType",
+      "static": false,
+      "loc": "UserTask.h:57"
+     },
+     {
+      "name": "GFX_DrawCommand_t",
+      "static": false,
+      "loc": "UserTask.h:73"
+     },
+     {
+      "name": "refresh_msg_t",
+      "static": false,
+      "loc": "UserTask.h:87"
+     },
+     {
+      "name": "Triangle_Direction_e",
+      "static": false,
+      "loc": "UserTask.h:95"
+     },
+     {
+      "name": "AppListType",
+      "static": false,
+      "loc": "UserTask.h:107"
+     }
+    ],
+    "kind": "component"
+   }
+  ],
+  "UserCode/Utils": [
+   {
+    "doc": "docs/UserCode/Utils/format.md",
+    "title": "format（Utils/format.c / format.h）",
+    "lines": 71,
+    "functions": [
+     {
+      "name": "append_padded_uint",
+      "static": false,
+      "loc": "format.c:13"
+     },
+     {
+      "name": "fmt_fixed_digits",
+      "static": false,
+      "loc": "format.c:201"
+     },
+     {
+      "name": "fmt_fixed_00_00",
+      "static": false,
+      "loc": "format.c:273"
+     },
+     {
+      "name": "fmt_energy_wh",
+      "static": false,
+      "loc": "format.c:293"
+     },
+     {
+      "name": "fmt_hms",
+      "static": false,
+      "loc": "format.c:316"
+     },
+     {
+      "name": "fmt_percent_u8",
+      "static": false,
+      "loc": "format.c:343"
+     }
+    ],
+    "kind": "component"
+   }
+  ],
+  "UserCode": [
+   {
+    "doc": "docs/UserCode/os_handles.md",
+    "title": "os_handles（os_handles.h）",
+    "lines": 88,
+    "functions": [],
+    "kind": "component"
+   }
+  ]
+ },
+ "functions": {
+  "AWG_Calibrate_Enter": "AWG_Calibrate.c:19",
+  "AppListType": "UserTask.h:107",
+  "ApplyStretchToBuffer": "DsoCoreTask.c:898",
+  "Apply_Hanning_Window": "fft.c:90",
+  "AwgCal_Origin_Edit_handler": "AWG_Calibrate.c:137",
+  "AwgCal_Origin_Main_handler": "AWG_Calibrate.c:87",
+  "AwgCal_Output_Edit_handler": "AWG_Calibrate.c:193",
+  "AwgCal_Output_Main_handler": "AWG_Calibrate.c:157",
+  "Boot_App_Jump": "boot_app.c:47",
+  "Boot_App_Valid": "boot_app.c:22",
+  "Boot_Clock_Init": "boot_main.c:98",
+  "Boot_Crc32": "boot_crc.c:44",
+  "Boot_Crc32_Init": "boot_crc.c:13",
+  "Boot_Crc32_Legacy": "boot_crc.c:50",
+  "Boot_Crc32_Update": "boot_crc.c:27",
+  "Boot_FindPackage": "boot_img.c:400",
+  "Boot_Flash_EraseSector": "boot_flash.c:208",
+  "Boot_Flash_Init": "boot_flash.c:137",
+  "Boot_Flash_Read": "boot_flash.c:194",
+  "Boot_Flash_Size": "boot_flash.c:189",
+  "Boot_Flash_Write": "boot_flash.c:223",
+  "Boot_Font_DrawText": "boot_font.c:198",
+  "Boot_Font_Init": "boot_font.c:93",
+  "Boot_Font_Ready": "boot_font.c:109",
+  "Boot_Font_TextWidth": "boot_font.c:165",
+  "Boot_Fs_Format": "boot_fs.c:137",
+  "Boot_Fs_Mount": "boot_fs.c:159",
+  "Boot_Gpio_Init": "boot_main.c:88",
+  "Boot_Gpio_Input": "boot_main.c:73",
+  "Boot_Gpio_Setup": "boot_main.c:44",
+  "Boot_I2c_Init": "boot_i2c.c:34",
+  "Boot_I2c_Probe": "boot_i2c.c:60",
+  "Boot_IntFlash_EraseSector": "boot_state.c:16",
+  "Boot_Item_Set": "boot_selftest.c:63",
+  "Boot_Key_Init": "boot_selftest.c:183",
+  "Boot_Key_Pressed": "boot_selftest.c:193",
+  "Boot_Lcd_Backlight": "boot_lcd.c:223",
+  "Boot_Lcd_BacklightPwm": "boot_lcd.c:232",
+  "Boot_Lcd_Blit": "boot_lcd.c:71",
+  "Boot_Lcd_Fill": "boot_lcd.c:54",
+  "Boot_Lcd_Init": "boot_lcd.c:273",
+  "Boot_Lcd_SetInversion": "boot_lcd.c:260",
+  "Boot_Lcd_SetOrientation": "boot_lcd.c:266",
+  "Boot_Lcd_SetWindow": "boot_lcd.c:37",
+  "Boot_Led": "boot_main.c:31",
+  "Boot_Ota_Boot": "boot_ota.c:148",
+  "Boot_Panic": "boot_it.c:27",
+  "Boot_Pkg_Flash": "boot_img.c:236",
+  "Boot_Pkg_Load": "boot_img.c:103",
+  "Boot_Proto_OnFrame": "boot_proto.c:179",
+  "Boot_Proto_Poll": "boot_proto.c:184",
+  "Boot_SelfTest_AllOk": "boot_selftest.c:170",
+  "Boot_SelfTest_Begin": "boot_selftest.c:75",
+  "Boot_SelfTest_Paint": "boot_selftest.c:83",
+  "Boot_SelfTest_Run": "boot_selftest.c:98",
+  "Boot_State_Load": "boot_state.c:55",
+  "Boot_State_Save": "boot_state.c:73",
+  "Boot_Storage_Param16": "boot_storage.c:84",
+  "Boot_Storage_Provision": "boot_storage.c:43",
+  "Boot_Ui_ClearLine": "boot_ui.c:181",
+  "Boot_Ui_Error": "boot_ui.c:318",
+  "Boot_Ui_HasBar": "boot_ui.c:258",
+  "Boot_Ui_Hint": "boot_ui.c:327",
+  "Boot_Ui_Item": "boot_ui.c:236",
+  "Boot_Ui_Package": "boot_ui.c:263",
+  "Boot_Ui_Progress": "boot_ui.c:276",
+  "Boot_Ui_Screen": "boot_ui.c:190",
+  "Boot_Ui_Status": "boot_ui.c:309",
+  "Boot_Usb_Configured": "boot_usb.c:136",
+  "Boot_Usb_Init": "boot_usb.c:109",
+  "Boot_Usb_Read": "boot_usb.c:142",
+  "Boot_Usb_Send": "boot_usb.c:154",
+  "BusFault_Handler": "boot_it.c:67",
+  "CB_ADC_HalfConvCplt": "DsoCoreTask.c:193",
+  "CB_DMM_ADC_ConvCpltCallback": "APP/DmmCoreTask.c:1041",
+  "CB_DPS_ADC_ConvCpltCallback": "DpsCoreTask.c:561",
+  "CB_DSO_ADC_ConvCplt": "DsoCoreTask.c:212",
+  "CB_DSO_CAL_ADC_ConvCplt": "DSO_Calibrate.c:438",
+  "CB_DSO_TIM11_UpdateCallback": "DsoCoreTask.c:182",
+  "CB_LCD_FSMC_TransmitCpltCallback": "ST7789.c:94",
+  "CB_Trigger_CaptureCallback": "DsoCoreTask.c:167",
+  "CDC_Control_FS": "boot_usb.c:61",
+  "CDC_DeInit_FS": "boot_usb.c:55",
+  "CDC_Init_FS": "boot_usb.c:44",
+  "CDC_Receive_FS": "boot_usb.c:69",
+  "CDC_TransmitCplt_FS": "boot_usb.c:90",
+  "CH224A_GetAddress": "CH224A.c:77",
+  "CH224A_Init": "CH224A.c:69",
+  "CH224A_IsPresent": "CH224A.c:73",
+  "CH224A_Probe": "CH224A.c:49",
+  "CH224A_ReadMaxCurrentMa": "CH224A.c:105",
+  "CH224A_ReadStatus": "CH224A.c:82",
+  "CH224A_RequestVoltage": "CH224A.c:140",
+  "CH224A_VoltText": "CH224A.c:154",
+  "CLEAR_SCREEN": "LcdFlushTask.c:60",
+  "Cal_SaveParamsChecked": "CalCommon.c:12",
+  "Cal_ShowMessage": "CalCommon.c:6",
+  "Calculat_ZoomFactors": "DsoCoreTask.c:752",
+  "CalculateActualGain": "DSO_Calibrate.c:327",
+  "Calculate_WaveParas": "DsoCoreTask.c:997",
+  "CalibrateSingleGainStep": "DSO_Calibrate.c:338",
+  "CalibrateSingleStep": "DSO_Calibrate.c:156",
+  "Calibrate_ReturnToMain": "CalibrateTask.c:193",
+  "CatmullRomInterp": "DsoCoreTask.c:858",
+  "Current_Original_Offset": "DsoCoreTask.c:880",
+  "DIN_Medium32x48": "font.c:501",
+  "DIN_Medium32x50": "font.c:19",
+  "DMA1_Stream5_IRQHandler": "wave_generator.c:612",
+  "DMA1_Stream6_IRQHandler": "wave_generator.c:617",
+  "DMM_ADC_DeInit": "APP/DmmCoreTask.c:949",
+  "DMM_ADC_Init": "APP/DmmCoreTask.c:871",
+  "DMM_A_Calibrate_Enter": "DMM_A_Calibrate.c:67",
+  "DMM_A_Calibrate_Refresh": "DMM_A_Calibrate.c:87",
+  "DMM_Calc_R0_SinglePoint": "DMM_R_Calibrate.c:372",
+  "DMM_Draw_Mode_Boxes": "APP/DmmCoreTask.c:256",
+  "DMM_Draw_Single_Box": "APP/DmmCoreTask.c:218",
+  "DMM_R_Calibrate_Enter": "DMM_R_Calibrate.c:383",
+  "DMM_R_Calibrate_Refresh": "DMM_R_Calibrate.c:76",
+  "DMM_Res_Range_Ctrl": "SwitchManager.c:175",
+  "DMM_Switch_Mode": "SwitchManager.c:122",
+  "DMM_V_Calibrate_Enter": "DMM_V_Calibrate.c:390",
+  "DMM_V_Calibrate_Refresh": "DMM_V_Calibrate.c:72",
+  "DPS_ADC_DeInit": "DpsCoreTask.c:1481",
+  "DPS_ADC_Init": "DpsCoreTask.c:1411",
+  "DPS_Cal_CaptureStart": "DpsCoreTask.c:531",
+  "DPS_Cal_CaptureStop": "DpsCoreTask.c:544",
+  "DPS_Calibrate_Enter": "DPS_Calibrate.c:127",
+  "DPS_Calibrate_Refresh": "DPS_Calibrate.c:145",
+  "DPS_GetEnergy": "DpsCoreTask.c:214",
+  "DPS_UpdateEnergyPeriod": "DpsCoreTask.c:511",
+  "DRAW_CIRCLE": "LcdFlushTask.c:85",
+  "DRAW_DATA": "LcdFlushTask.c:104",
+  "DRAW_DOTTED_LINE": "LcdFlushTask.c:70",
+  "DRAW_ELLIPSE": "LcdFlushTask.c:89",
+  "DRAW_IMAGE": "LcdFlushTask.c:93",
+  "DRAW_IsoscelesTriangle": "LcdFlushTask.c:114",
+  "DRAW_LINE": "LcdFlushTask.c:66",
+  "DRAW_PIXEL": "LcdFlushTask.c:63",
+  "DRAW_RECT": "LcdFlushTask.c:75",
+  "DRAW_ROUND_RECT": "LcdFlushTask.c:80",
+  "DRAW_STRING": "LcdFlushTask.c:98",
+  "DSO_ADC_DeInit": "DsoCoreTask.c:1274",
+  "DSO_ADC_Init": "DsoCoreTask.c:1211",
+  "DSO_ADC_SetMulti": "DsoCoreTask.c:1156",
+  "DSO_BuildShowBuffer": "DsoCoreTask.c:960",
+  "DSO_Calibrate_Enter": "DSO_Calibrate.c:83",
+  "DSO_Calibrate_Refresh": "DSO_Calibrate.c:70",
+  "Div_Set": "DsoCoreTask.c:777",
+  "DmmACal_Coefficient_Edit_handler": "DMM_A_Calibrate.c:263",
+  "DmmACal_Coefficient_Main_handler": "DMM_A_Calibrate.c:213",
+  "DmmACal_Origin_Edit_handler": "DMM_A_Calibrate.c:187",
+  "DmmACal_Origin_Main_handler": "DMM_A_Calibrate.c:124",
+  "DmmRCal_R200_Fitting_Main_handler": "DMM_R_Calibrate.c:325",
+  "DmmRCal_R200_Origin_Edit_handler": "DMM_R_Calibrate.c:182",
+  "DmmRCal_R200_Origin_Main_handler": "DMM_R_Calibrate.c:126",
+  "DmmRCal_R200_Voltage_Main_handler": "DMM_R_Calibrate.c:285",
+  "DmmRCal_R2K_Fitting_Main_handler": "DMM_R_Calibrate.c:347",
+  "DmmRCal_R2K_Voltage_Main_handler": "DMM_R_Calibrate.c:302",
+  "DmmRCal_R2k_Origin_Edit_handler": "DMM_R_Calibrate.c:263",
+  "DmmRCal_R2k_Origin_Main_handler": "DMM_R_Calibrate.c:209",
+  "DmmVCal_Negative_Edit_handler": "DMM_V_Calibrate.c:364",
+  "DmmVCal_Negative_Main_handler": "DMM_V_Calibrate.c:312",
+  "DmmVCal_Origin_Edit_handler": "DMM_V_Calibrate.c:191",
+  "DmmVCal_Origin_Main_handler": "DMM_V_Calibrate.c:121",
+  "DmmVCal_Positive_Edit_handler": "DMM_V_Calibrate.c:285",
+  "DmmVCal_Positive_Main_handler": "DMM_V_Calibrate.c:218",
+  "DoNothing": "DPS_Calibrate.c:66",
+  "DpsCal_CheckLinearCoeff": "DPS_Calibrate.c:174",
+  "DpsCal_Display_Current_Edit_handler": "DPS_Calibrate.c:683",
+  "DpsCal_Display_Current_Main_handler": "DPS_Calibrate.c:630",
+  "DpsCal_Display_Voltage_Edit_handler": "DPS_Calibrate.c:612",
+  "DpsCal_Display_Voltage_Main_handler": "DPS_Calibrate.c:567",
+  "DpsCal_FitZeroLine": "DPS_Calibrate.c:297",
+  "DpsCal_FormatFailMsg": "DPS_Calibrate.c:230",
+  "DpsCal_Origin_Current_Edit_handler": "DPS_Calibrate.c:549",
+  "DpsCal_Origin_Current_Main_handler": "DPS_Calibrate.c:482",
+  "DpsCal_Origin_Voltage_Edit_handler": "DPS_Calibrate.c:464",
+  "DpsCal_Origin_Voltage_Main_handler": "DPS_Calibrate.c:421",
+  "DpsCal_Output_Main_handler": "DPS_Calibrate.c:703",
+  "DpsCal_RunZeroSweep": "DPS_Calibrate.c:339",
+  "DpsCal_ZeroHint": "DPS_Calibrate.c:289",
+  "DpsGraph_DrawChrome": "DpsGraph.c:487",
+  "DpsGraph_DrawFrame": "DpsGraph.c:492",
+  "DpsGraph_Reset": "DpsGraph.c:97",
+  "DpsGraph_Sample": "DpsGraph.c:113",
+  "DpsSafety_ClearFault": "DpsSafety.c:114",
+  "DpsSafety_Disarm": "DpsSafety.c:97",
+  "DpsSafety_Reset": "DpsSafety.c:104",
+  "DpsSafety_SetScanMode": "DpsSafety.c:88",
+  "Dps_DrawProtectDialog": "DpsCoreTask.c:696",
+  "Dps_ResetOutputAndWriteDac": "DpsCoreTask.c:649",
+  "Dps_TurnOutputOff": "DpsCoreTask.c:681",
+  "Dps_TurnOutputOn": "DpsCoreTask.c:665",
+  "DrawAwgCalibratePage": "AWG_Calibrate.c:54",
+  "DrawAwgMainBasicElement": "APP/AwgTask.c:280",
+  "DrawBar": "DpsCoreTask.c:952",
+  "DrawCalMainBasicElement": "CalibrateTask.c:108",
+  "DrawDmmACalibratePage": "DMM_A_Calibrate.c:29",
+  "DrawDmmMainBasicElement": "APP/DmmCoreTask.c:294",
+  "DrawDmmRCalibratePage": "DMM_R_Calibrate.c:84",
+  "DrawDmmVCalibratePage": "DMM_V_Calibrate.c:31",
+  "DrawDpsCalibratePage": "DPS_Calibrate.c:801",
+  "DrawDpsGraphPage": "DpsCoreTask.c:1695",
+  "DrawDpsMainBasicElement": "DpsCoreTask.c:976",
+  "DrawDsoCalibratePage": "DSO_Calibrate.c:102",
+  "DrawDsoMainBasicElement": "DsoCoreTask.c:449",
+  "DrawGraphPowerChip": "DpsCoreTask.c:1653",
+  "DrawIndiccateBox": "APP/AwgTask.c:410",
+  "DrawLeftColumn": "APP/AwgTask.c:354",
+  "DrawQuickSetPage": "DpsCoreTask.c:1070",
+  "DrawWavePreview": "APP/AwgTask.c:394",
+  "Draw_TrigEdge": "DsoCoreTask.c:431",
+  "DsoCal_Divider_Main_handler": "DSO_Calibrate.c:249",
+  "DsoCal_Magnify_Main_handler": "DSO_Calibrate.c:376",
+  "DsoCal_Origin_Main_handler": "DSO_Calibrate.c:201",
+  "Dso_RestartAcquisition": "DsoCoreTask.c:295",
+  "Dso_ResumeRunning": "DsoCoreTask.c:319",
+  "Dso_StartCapture": "DsoCoreTask.c:261",
+  "EncoderButton_Scan": "Encoder.c:69",
+  "Encoder_Init": "Encoder.c:199",
+  "Encoder_Scan": "Encoder.c:204",
+  "Error_Handler": "boot_usb.c:38",
+  "FAN_Regulation": "SensorTask.c:133",
+  "FFT_Base2": "fft.c:30",
+  "FLASH_Enable4ByteAddr": "Flash.c:274",
+  "FLASH_EraseChip": "Flash.c:553",
+  "FLASH_EraseSector": "Flash.c:546",
+  "FLASH_EraseSector_3B": "Flash.c:336",
+  "FLASH_EraseSector_4B": "Flash.c:399",
+  "FLASH_Init": "Flash.c:419",
+  "FLASH_Read": "Flash.c:568",
+  "FLASH_ReadID": "Flash.c:514",
+  "FLASH_ReadJEDECID": "Flash.c:530",
+  "FLASH_ReadStatusReg1": "Flash.c:209",
+  "FLASH_Read_3B": "Flash.c:292",
+  "FLASH_Read_4B": "Flash.c:355",
+  "FLASH_WaitBusy": "Flash.c:223",
+  "FLASH_WakeUp": "Flash.c:283",
+  "FLASH_Write": "Flash.c:582",
+  "FLASH_WriteEnable": "Flash.c:255",
+  "FLASH_WritePage": "Flash.c:575",
+  "FLASH_WritePage_3B": "Flash.c:310",
+  "FLASH_WritePage_4B": "Flash.c:373",
+  "Fan_GetDutyCycle": "SensorTask.c:92",
+  "FileService_GetCapacity": "FileService.c:115",
+  "FileService_Handle": "FileService.c:429",
+  "FileService_InvalidateGfx": "FileService.c:100",
+  "FormatFloatWithHundredth": "DmmCoreTask.c:367",
+  "FormatFloatWithTenThousandth": "DmmCoreTask.c:349",
+  "FormatFloatWithThousandth": "DmmCoreTask.c:331",
+  "FormatFloatWithTwoDigits": "DmmCoreTask.c:385",
+  "GFX_CacheInvalidateDone": "graphics.c:919",
+  "GFX_ClearScreen": "graphics.c:149",
+  "GFX_DrawCircle": "graphics.c:510",
+  "GFX_DrawCommand_t": "UserTask.h:73",
+  "GFX_DrawDottedLine": "graphics.c:190",
+  "GFX_DrawEllipse": "graphics.c:551",
+  "GFX_DrawImage": "graphics.c:649",
+  "GFX_DrawIsoscelesTriangle": "graphics.c:621",
+  "GFX_DrawLine": "graphics.c:162",
+  "GFX_DrawPixel": "graphics.c:155",
+  "GFX_DrawRect": "graphics.c:233",
+  "GFX_DrawRoundRect": "graphics.c:264",
+  "GFX_DrawString": "graphics.c:854",
+  "GFX_RequestCacheInvalidate": "graphics.c:914",
+  "GFX_ServiceCacheInvalidate": "graphics.c:923",
+  "GenerateWave": "APP/AwgTask.c:425",
+  "Get_Main_AC_Freq": "fft.c:154",
+  "Gui_Back": "gui_core.c:56",
+  "Gui_Clear": "gui_core.c:89",
+  "Gui_Dispatch": "gui_core.c:67",
+  "Gui_Fill": "gui_core.c:93",
+  "Gui_Init": "gui_core.c:39",
+  "Gui_Line": "gui_core.c:114",
+  "Gui_Navigate": "gui_core.c:46",
+  "Gui_Redraw": "gui_core.c:82",
+  "Gui_RoundFill": "gui_core.c:97",
+  "Gui_RoundFrame": "gui_core.c:101",
+  "Gui_Slider": "gui_core.c:173",
+  "Gui_Switch": "gui_core.c:194",
+  "Gui_Text": "gui_core.c:150",
+  "Gui_TextCenter": "gui_core.c:158",
+  "Gui_TextRight": "gui_core.c:165",
+  "Gui_TextWidth": "gui_core.c:120",
+  "Gui_Tick": "gui_core.c:76",
+  "HAL_DAC_ConvCpltCallbackCh1": "wave_generator.c:592",
+  "HAL_DAC_ConvCpltCallbackCh2": "wave_generator.c:602",
+  "HAL_DAC_ConvHalfCpltCallbackCh1": "wave_generator.c:587",
+  "HAL_DAC_ConvHalfCpltCallbackCh2": "wave_generator.c:597",
+  "HAL_SPI_RxCpltCallback": "Flash.c:86",
+  "HAL_SPI_TxCpltCallback": "Flash.c:76",
+  "HardFault_Handler": "boot_it.c:57",
+  "Hold_ctrl": "APP/DmmCoreTask.c:279",
+  "INA226_CalculateCalibration": "INA226_Driver.c:23",
+  "INA226_CheckOverflow": "INA226_Driver.c:178",
+  "INA226_Init": "INA226_Driver.c:43",
+  "INA226_ReadBusVoltage": "INA226_Driver.c:82",
+  "INA226_ReadBusVoltageAndCurrent": "INA226_Driver.c:105",
+  "INA226_ReadCurrent": "INA226_Driver.c:146",
+  "INA226_ReadPower": "INA226_Driver.c:162",
+  "INA226_ReadRegister": "INA226_Driver.c:194",
+  "INA226_ReadShuntVoltage": "INA226_Driver.c:130",
+  "JetBrainsMono10x14": "font.c:574",
+  "JetBrainsMono14x18": "font.c:147",
+  "JetBrainsMono16x22": "font.c:73",
+  "KaiTi16x20": "font.c:176",
+  "Key_Init": "Keys.c:21",
+  "Key_ReadLevel": "Keys.c:10",
+  "Key_Reset": "Keys.c:137",
+  "Key_Scan": "Keys.c:44",
+  "LCD_Clear": "ST7789.c:239",
+  "LCD_FLUSH_DMA": "ST7789.c:84",
+  "LCD_FillWindow": "graphics.c:125",
+  "LCD_Init": "ST7789.c:101",
+  "LCD_RD_DATA": "ST7789.c:34",
+  "LCD_ReadPoint": "ST7789.c:41",
+  "LCD_SET_WINDOWS": "ST7789.c:216",
+  "LCD_SetOrientation": "ST7789.c:24",
+  "LCD_SetPoint": "ST7789.c:235",
+  "LCD_WR_CMD": "ST7789.c:12",
+  "LCD_WR_DATA": "ST7789.c:29",
+  "LcdDraw_InitPool": "lcd_draw_api.c:33",
+  "LcdDraw_ReleaseMsg": "lcd_draw_api.c:52",
+  "LcdFlushType": "UserTask.h:57",
+  "MCP4725_Init": "mcp4725.c:17",
+  "MCP4725_WriteEEPROM": "mcp4725.c:51",
+  "MCP4725_WriteFast": "mcp4725.c:31",
+  "Make_Countdown_Text": "boot_main.c:184",
+  "MapleMono9x12": "font.c:626",
+  "MemManage_Handler": "boot_it.c:62",
+  "Mono5x7": "font.c:701",
+  "NotoMono10x14": "font.c:673",
+  "OSC_Attenuation_Ctrl": "SwitchManager.c:68",
+  "OSC_Couple_Ctrl": "SwitchManager.c:60",
+  "OSC_Magnify_Ctrl": "SwitchManager.c:76",
+  "OTG_FS_IRQHandler": "boot_usb.c:131",
+  "Ota_BootConfirm": "OtaService.c:222",
+  "Ota_Handle": "OtaService.c:425",
+  "Ota_RebootPending": "OtaService.c:452",
+  "PID_Calculate": "PID.c:129",
+  "PID_Init": "PID.c:111",
+  "PID_InvalidateDacCache": "PID.c:107",
+  "PID_ResetOutput": "PID.c:64",
+  "PWM_BrightnessService": "SwitchManager.c:37",
+  "PWM_SetBrightness": "SwitchManager.c:30",
+  "PWM_SetDuty": "SwitchManager.c:12",
+  "PWM_SetFanDuty": "SwitchManager.c:54",
+  "Param_Lock": "UserDefineManage.c:204",
+  "Param_MutexInit": "UserDefineManage.c:197",
+  "Param_RestoreRange": "UserDefineManage.c:572",
+  "Param_Unlock": "UserDefineManage.c:212",
+  "PrintINA226Data": "INA226_Driver.c:211",
+  "Process_Current_Data": "UserDefineManage.c:608",
+  "Process_Current_Data_NoLock": "UserDefineManage.c:468",
+  "Process_Default_Data": "UserDefineManage.c:433",
+  "Quadratic_Interpolation": "fft.c:119",
+  "Refresh_Curerrent": "APP/DmmCoreTask.c:623",
+  "Refresh_DSO_Waveform": "DsoCoreTask.c:488",
+  "Refresh_Diode": "APP/DmmCoreTask.c:709",
+  "Refresh_DpsCal_Display_Voltage": "DPS_Calibrate.c:795",
+  "Refresh_DpsCal_Origin_Current": "DPS_Calibrate.c:789",
+  "Refresh_DpsCal_Origin_Voltage": "DPS_Calibrate.c:783",
+  "Refresh_Resistance": "APP/DmmCoreTask.c:657",
+  "Refresh_Voltage": "APP/DmmCoreTask.c:589",
+  "Refresh_WaveInfo": "DsoCoreTask.c:621",
+  "ResumeTask": "PageSelectTask.c:86",
+  "Resume_AwgTask": "APP/AwgTask.c:819",
+  "Resume_CalibrateTask": "CalibrateTask.c:209",
+  "Resume_DmmTask": "APP/DmmCoreTask.c:1107",
+  "Resume_DpsCoreTask": "DpsCoreTask.c:1529",
+  "Resume_DsoCoreTask": "DsoCoreTask.c:1317",
+  "Resume_GuiTask": "gui_task.c:97",
+  "Resume_IndevDetectTask": "IndevDetectTask.c:87",
+  "Resume_PdTask": "APP/PdTask.c:437",
+  "SPI_RecvByte": "Flash.c:103",
+  "SPI_RecvBytes": "Flash.c:112",
+  "SPI_RecvData": "Flash.c:175",
+  "SPI_SendByte": "Flash.c:97",
+  "SPI_SendBytes": "Flash.c:108",
+  "SPI_SendData": "Flash.c:142",
+  "ScreenMatrix20x28": "font.c:95",
+  "Sensor_ResetIdleTimer": "SensorTask.c:151",
+  "SerialLink_GetBtBaud": "SerialLink.c:141",
+  "SerialLink_Init": "SerialLink.c:162",
+  "SerialLink_Send": "SerialLink.c:169",
+  "SerialLink_SetBtBaud": "SerialLink.c:145",
+  "SerialLink_UsbRx": "SerialLink.c:54",
+  "SerialProto_Feed": "SerialProto.c:93",
+  "SerialProto_Send": "SerialProto.c:191",
+  "Serial_Handle": "SerialCoreTask.c:138",
+  "Serial_HandleParam": "SerialCoreTask.c:105",
+  "Serial_HandleSysInfo": "SerialCoreTask.c:75",
+  "Serial_Init": "SerialCoreTask.c:215",
+  "Serial_RebootIfPending": "SerialCoreTask.c:206",
+  "Serial_ReplyStatus": "SerialCoreTask.c:36",
+  "SetDACVoltage": "DSO_Calibrate.c:323",
+  "SetTargetCurrent": "PID.c:91",
+  "SetTargetVoltage": "PID.c:77",
+  "SleepingProcess": "SensorTask.c:138",
+  "Software_Trigger_FineTune": "DsoCoreTask.c:693",
+  "SortRawSamplesToBuffer": "DsoCoreTask.c:821",
+  "StartBeezer": "IndevDetectTask.c:75",
+  "Start_AwgTask": "APP/AwgTask.c:791",
+  "Start_CalibrateTask": "CalibrateTask.c:170",
+  "Start_DmmCoreTask": "APP/DmmCoreTask.c:129",
+  "Start_DpsCoreTask": "DpsCoreTask.c:880",
+  "Start_DsoCoreTask": "DsoCoreTask.c:336",
+  "Start_GuiTask": "gui_task.c:70",
+  "Start_IndevDetectTask": "IndevDetectTask.c:32",
+  "Start_InitTask": "InitTask.c:61",
+  "Start_LcdFlushTask": "LcdFlushTask.c:36",
+  "Start_PIDTask": "DpsCoreTask.c:1599",
+  "Start_PageSelectTask": "PageSelectTask.c:34",
+  "Start_PdTask": "APP/PdTask.c:400",
+  "Start_SensorTask": "SensorTask.c:55",
+  "Start_SerialCoreTask": "SerialCoreTask.c:220",
+  "Stay_Forever": "boot_main.c:146",
+  "SuspendTask": "PageSelectTask.c:72",
+  "Suspend_AwgTask": "APP/AwgTask.c:809",
+  "Suspend_CalibrateTask": "CalibrateTask.c:203",
+  "Suspend_DmmTask": "APP/DmmCoreTask.c:1167",
+  "Suspend_DpsCoreTask": "DpsCoreTask.c:1501",
+  "Suspend_DsoCoreTask": "DsoCoreTask.c:1300",
+  "Suspend_GuiTask": "gui_task.c:92",
+  "Suspend_IndevDetectTask": "IndevDetectTask.c:81",
+  "Suspend_PdTask": "APP/PdTask.c:432",
+  "SysTick_Handler": "boot_it.c:52",
+  "Sys_Init": "InitTask.c:137",
+  "TMP102_Init": "TMP102.c:35",
+  "TMP102_IsReady": "TMP102.c:29",
+  "TMP102_ReadRegs": "TMP102.c:5",
+  "TMP102_ReadTemperature": "TMP102.c:54",
+  "TMP102_WriteRegs": "TMP102.c:17",
+  "TimeBase_Set": "DsoCoreTask.c:782",
+  "Triangle_Direction_e": "UserTask.h:95",
+  "TriggerHandler": "DsoCoreTask.c:650",
+  "TriggerVoltage_Set": "DsoCoreTask.c:668",
+  "USART3_IRQHandler": "SerialLink.c:183",
+  "Ui_Show": "boot_main.c:133",
+  "UpdateGraphOutputValues": "DpsCoreTask.c:1674",
+  "UpdateLableValues": "DpsCoreTask.c:1148",
+  "UpdateStatusBarInfo": "DpsCoreTask.c:1126",
+  "UsageFault_Handler": "boot_it.c:72",
+  "UserParam_IsDefault": "UserDefineManage.c:601",
+  "UserParam_LoadAllValues": "UserDefineManage.c:539",
+  "UserParam_LoadAllValues_NoLock": "UserDefineManage.c:224",
+  "UserParam_ResetAllDefaults": "UserDefineManage.c:595",
+  "UserParam_ResetCalibrationDefaults": "UserDefineManage.c:589",
+  "UserParam_ResetToDefault": "UserDefineManage.c:555",
+  "UserParam_ResetToDefault_NoLock": "UserDefineManage.c:339",
+  "UserParam_SaveAllValues": "UserDefineManage.c:563",
+  "UserParam_SaveAllValues_NoLock": "UserDefineManage.c:385",
+  "UserParam_UpdateSingle": "UserDefineManage.c:547",
+  "UserParam_UpdateSingle_NoLock": "UserDefineManage.c:290",
+  "WakeUp": "SensorTask.c:155",
+  "WaveGen_ApplyDacSwap": "wave_generator.c:639",
+  "WaveGen_CommonInit": "wave_generator.c:57",
+  "WaveGen_DC": "wave_generator.c:405",
+  "WaveGen_DownStep": "wave_generator.c:336",
+  "WaveGen_ExpDecay": "wave_generator.c:381",
+  "WaveGen_ExpRise": "wave_generator.c:357",
+  "WaveGen_FullWaveRect": "wave_generator.c:299",
+  "WaveGen_HalfWaveRect": "wave_generator.c:282",
+  "WaveGen_Lorenz": "wave_generator.c:480",
+  "WaveGen_MultiTone": "wave_generator.c:424",
+  "WaveGen_Noise": "wave_generator.c:541",
+  "WaveGen_Sawtooth": "wave_generator.c:247",
+  "WaveGen_Sin": "wave_generator.c:212",
+  "WaveGen_Sinc": "wave_generator.c:456",
+  "WaveGen_Square": "wave_generator.c:227",
+  "WaveGen_Stop": "wave_generator.c:622",
+  "WaveGen_UpStep": "wave_generator.c:315",
+  "Write_Current_Data": "UserDefineManage.c:616",
+  "Write_Current_Data_NoLock": "UserDefineManage.c:508",
+  "YPLXT18x18": "font.c:191",
+  "about_draw": "gui_about.c:15",
+  "about_on_enter": "gui_about.c:54",
+  "about_on_key": "gui_about.c:38",
+  "alpha_blend_565": "graphics.c:244",
+  "amp_digit_handler": "APP/AwgTask.c:766",
+  "app_image_size": "OtaService.c:84",
+  "append_padded_uint": "format.c:13",
+  "apply_quick_set_by_index": "DpsCoreTask.c:853",
+  "awg_cal_handler": "AWG_Calibrate.c:49",
+  "awg_digit_handler": "APP/AwgTask.c:697",
+  "awg_main_page_handler": "APP/AwgTask.c:467",
+  "axis_make_labels": "DpsGraph.c:162",
+  "axis_update": "DpsGraph.c:185",
+  "bias_digit_handler": "APP/AwgTask.c:771",
+  "boot_fsmc_init": "boot_lcd.c:89",
+  "bt_cfg_load": "SerialCoreTask.c:42",
+  "bt_cfg_save": "SerialCoreTask.c:61",
+  "bt_rx_drain": "SerialLink.c:75",
+  "bt_rx_start": "SerialLink.c:92",
+  "cal_clamp_f": "CalClamp.h:31",
+  "cal_clamp_i16": "CalClamp.h:24",
+  "cal_main_page_handler": "CalibrateTask.c:122",
+  "calc_render_params": "APP/AwgTask.c:440",
+  "cc_dac_floor": "PID.c:45",
+  "ch_parse_status": "CH224A.c:37",
+  "ch_read_reg": "CH224A.c:27",
+  "ch_read_status_raw": "CH224A.c:33",
+  "ch_write_reg": "CH224A.c:22",
+  "clear_flash_flags": "boot_img.c:33",
+  "cmd_apply": "boot_proto.c:80",
+  "cmd_info": "boot_proto.c:41",
+  "color": "lcd_draw_api.c:203",
+  "column_index": "DpsGraph.c:269",
+  "cond_track": "DpsSafety.c:66",
+  "counters_clear": "DpsSafety.c:47",
+  "crc_init": "OtaService.c:56",
+  "crc_update": "OtaService.c:70",
+  "curr_digit_handler": "DpsCoreTask.c:842",
+  "dac_swap_on": "wave_generator.c:149",
+  "default": "LcdFlushTask.c:118",
+  "diag_build": "gui_diag.c:82",
+  "diag_cal_count": "gui_diag.c:64",
+  "diag_draw": "gui_diag.c:127",
+  "diag_on_enter": "gui_diag.c:160",
+  "diag_on_key": "gui_diag.c:147",
+  "diag_probe_i2c": "gui_diag.c:42",
+  "digit_page_handler": "DpsCoreTask.c:733",
+  "dmm_a_cal_handler": "DMM_A_Calibrate.c:118",
+  "dmm_clear_data_area": "APP/DmmCoreTask.c:400",
+  "dmm_common_page_handler": "APP/DmmCoreTask.c:835",
+  "dmm_draw_range_label": "APP/DmmCoreTask.c:475",
+  "dmm_draw_rel_indicator": "APP/DmmCoreTask.c:511",
+  "dmm_goto_page": "APP/DmmCoreTask.c:783",
+  "dmm_r_cal_handler": "DMM_R_Calibrate.c:71",
+  "dmm_redraw_units": "APP/DmmCoreTask.c:423",
+  "dmm_rel_toggle": "APP/DmmCoreTask.c:522",
+  "dmm_res_autorange": "APP/DmmCoreTask.c:568",
+  "dmm_res_compute": "APP/DmmCoreTask.c:464",
+  "dmm_start_capture": "APP/DmmCoreTask.c:766",
+  "dmm_switch_res_range": "APP/DmmCoreTask.c:550",
+  "dmm_take_text": "APP/DmmCoreTask.c:450",
+  "dmm_v_cal_handler": "DMM_V_Calibrate.c:114",
+  "dps_cal_handler": "DPS_Calibrate.c:149",
+  "dps_digit_page_refresh_handler": "DpsCoreTask.c:1874",
+  "dps_graph_handler": "DpsCoreTask.c:1750",
+  "dps_main_page_handler": "DpsCoreTask.c:1200",
+  "dps_main_page_refresh_handler": "DpsCoreTask.c:1821",
+  "draw_label": "DpsGraph.c:299",
+  "draw_row": "boot_ui.c:167",
+  "draw_value_tag": "DpsGraph.c:328",
+  "dso_adc_config": "DsoCoreTask.c:1166",
+  "dso_cal_handler": "DSO_Calibrate.c:76",
+  "dso_dma_bind_callbacks": "DsoCoreTask.c:249",
+  "dso_dma_cplt_cb": "DsoCoreTask.c:234",
+  "dso_dma_error_cb": "DsoCoreTask.c:244",
+  "dso_dma_half_cb": "DsoCoreTask.c:239",
+  "dso_main_page_handler": "DsoCoreTask.c:1419",
+  "dso_setting_page_handler": "DsoCoreTask.c:1518",
+  "dsp_graph_page_refresh_handler": "DpsCoreTask.c:1848",
+  "duty_digit_handler": "APP/AwgTask.c:761",
+  "fast_fill_uint16": "graphics.c:107",
+  "find_char_index": "graphics.c:721",
+  "flush_type": "UserTask.h:57-70",
+  "fmt_energy_wh": "format.c:293",
+  "fmt_fixed_00_00": "format.c:273",
+  "fmt_fixed_digits": "format.c:201",
+  "fmt_hms": "format.c:316",
+  "fmt_percent_u8": "format.c:343",
+  "font_load_file": "boot_font.c:77",
+  "font_use": "boot_font.c:51",
+  "formatFloatMessage": "DpsCoreTask.c:454",
+  "formatGraphValue": "DpsCoreTask.c:496",
+  "formatOutputMessage": "DpsCoreTask.c:483",
+  "formatTempMessage": "DpsCoreTask.c:470",
+  "format_frequency": "DsoCoreTask.c:1041",
+  "format_percentage": "DsoCoreTask.c:1070",
+  "format_voltage": "DsoCoreTask.c:1097",
+  "freq_digit_handler": "APP/AwgTask.c:756",
+  "fs_delete": "FileService.c:313",
+  "fs_info": "FileService.c:416",
+  "fs_list": "FileService.c:137",
+  "fs_map_result": "FileService.c:84",
+  "fs_mkdir": "FileService.c:369",
+  "fs_norm": "FileService.c:46",
+  "fs_read": "FileService.c:214",
+  "fs_rename": "FileService.c:339",
+  "fs_stat": "FileService.c:390",
+  "fs_write": "FileService.c:258",
+  "get_dot_effective_width": "graphics.c:735",
+  "get_encoder_data": "Encoder.c:149",
+  "get_encoder_delta": "Encoder.c:48",
+  "get_utf8_len": "graphics.c:706",
+  "gfx_blend_lut_prepare": "graphics.c:740",
+  "gfx_draw_glyph": "graphics.c:823",
+  "gfx_file_get": "graphics.c:64",
+  "gfx_glyph_get": "graphics.c:783",
+  "gfx_glyph_remove": "graphics.c:762",
+  "gui_activate": "gui_core.c:18",
+  "gui_from_event": "gui_task.c:31",
+  "gui_key_ignored": "gui_task.c:26",
+  "handle": "boot_proto.c:130",
+  "head_from_file": "OtaService.c:113",
+  "home_activate": "gui_home.c:95",
+  "home_draw": "gui_home.c:83",
+  "home_draw_tile": "gui_home.c:64",
+  "home_move": "gui_home.c:115",
+  "home_on_enter": "gui_home.c:150",
+  "home_on_key": "gui_home.c:131",
+  "home_tile_x": "gui_home.c:55",
+  "home_tile_y": "gui_home.c:59",
+  "i2c_config": "boot_i2c.c:19",
+  "iir_filter": "APP/DmmCoreTask.c:979",
+  "img_DMM_DC_30x30": "images.c:41",
+  "img_FAN_16x16": "images.c:7",
+  "img_FIRE_16x20": "images.c:5",
+  "img_IN_16x20": "images.c:3",
+  "img_bxfsq_56x56": "images.c:46",
+  "img_cgq_56x56": "images.c:48",
+  "img_dy_56x56": "images.c:44",
+  "img_energy_16x20": "images.c:9",
+  "img_jiaozhun_56x56": "images.c:49",
+  "img_pd_56x56": "images.c:52",
+  "img_sbq_56x56": "images.c:45",
+  "img_sz_56x56": "images.c:50",
+  "img_time_18x18": "images.c:11",
+  "img_wyb_56x56": "images.c:47",
+  "img_xinxi_56x56": "images.c:51",
+  "is_encoder_button_pressed": "Encoder.c:60",
+  "join_ota": "boot_img.c:381",
+  "labels_refresh": "DpsGraph.c:307",
+  "lcd_cmd": "boot_lcd.c:27",
+  "lcd_data": "boot_lcd.c:32",
+  "lcd_draw_IsoscelesTriangle": "lcd_draw_api.c:215",
+  "lcd_draw_circle": "lcd_draw_api.c:165",
+  "lcd_draw_clear_screen": "lcd_draw_api.c:129",
+  "lcd_draw_data": "lcd_draw_api.c:193",
+  "lcd_draw_dotted_line": "lcd_draw_api.c:144",
+  "lcd_draw_ellipse": "lcd_draw_api.c:170",
+  "lcd_draw_image": "lcd_draw_api.c:176",
+  "lcd_draw_line": "lcd_draw_api.c:139",
+  "lcd_draw_pixel": "lcd_draw_api.c:134",
+  "lcd_draw_rect": "lcd_draw_api.c:151",
+  "lcd_draw_round_rect": "lcd_draw_api.c:158",
+  "lcd_draw_send_cmd": "lcd_draw_api.c:61",
+  "lcd_draw_string": "lcd_draw_api.c:181",
+  "lcd_hw_reset": "boot_lcd.c:116",
+  "lcd_panel_init": "boot_lcd.c:126",
+  "link_send_bt": "SerialLink.c:118",
+  "link_send_usb": "SerialLink.c:31",
+  "main": "boot_main.c:204",
+  "margin_of": "DpsSafety.c:79",
+  "name_is_pkg": "boot_img.c:360",
+  "next_token": "OtaService.c:101",
+  "nice_step": "DpsGraph.c:142",
+  "noise_cplt": "wave_generator.c:576",
+  "noise_dma_irq_disable": "wave_generator.c:536",
+  "noise_dma_irq_enable": "wave_generator.c:530",
+  "noise_fill": "wave_generator.c:514",
+  "noise_half_cplt": "wave_generator.c:576",
+  "ota_abort": "OtaService.c:401",
+  "ota_begin": "OtaService.c:285",
+  "ota_commit": "OtaService.c:373",
+  "ota_data": "OtaService.c:336",
+  "ota_info": "OtaService.c:248",
+  "ota_rollback": "OtaService.c:411",
+  "ovp_margin": "PID.c:55",
+  "panic_wait": "boot_it.c:14",
+  "param_select_handler": "APP/AwgTask.c:540",
+  "pd_apply": "APP/PdTask.c:354",
+  "pd_draw_badges": "APP/PdTask.c:107",
+  "pd_draw_chip": "APP/PdTask.c:125",
+  "pd_draw_page": "APP/PdTask.c:147",
+  "pd_draw_status": "APP/PdTask.c:190",
+  "pd_draw_value": "APP/PdTask.c:181",
+  "pd_go_home": "APP/PdTask.c:318",
+  "pd_key_handler": "APP/PdTask.c:383",
+  "pd_refresh": "APP/PdTask.c:248",
+  "pd_select": "APP/PdTask.c:324",
+  "pd_show_notice": "APP/PdTask.c:346",
+  "pd_text": "font.c:746",
+  "pd_update_status_text": "APP/PdTask.c:200",
+  "program": "boot_ota.c:94",
+  "proto_crc16": "SerialProto.c:64",
+  "proto_drop_first": "SerialProto.c:83",
+  "quick_menu_handler": "DpsCoreTask.c:1293",
+  "rd16": "boot_font.c:40",
+  "rd32": "boot_font.c:45",
+  "read_bootok": "boot_ota.c:34",
+  "read_record": "OtaService.c:88",
+  "read_req": "boot_ota.c:13",
+  "read_status": "boot_flash.c:79",
+  "read_vector": "boot_app.c:10",
+  "rearm": "DpsSafety.c:58",
+  "record_crc": "boot_state.c:41",
+  "record_ok": "boot_state.c:47",
+  "refresh_msg_t": "UserTask.h:87",
+  "render_curves": "DpsGraph.c:382",
+  "reply": "boot_proto.c:24",
+  "reset_chip": "boot_flash.c:123",
+  "reset_encoder_state": "Encoder.c:183",
+  "sample_at": "DpsGraph.c:124",
+  "sample_value": "DpsGraph.c:131",
+  "sector_index_of": "boot_img.c:21",
+  "send_addr": "boot_flash.c:111",
+  "set_align_offset": "gui_settings.c:593",
+  "set_apply": "gui_settings.c:203",
+  "set_apply_hardware": "gui_settings.c:489",
+  "set_confirm_apply": "gui_settings.c:509",
+  "set_confirm_key": "gui_settings.c:525",
+  "set_content_height": "gui_settings.c:148",
+  "set_draw_all": "gui_settings.c:583",
+  "set_draw_body": "gui_settings.c:415",
+  "set_draw_confirm": "gui_settings.c:465",
+  "set_draw_popup": "gui_settings.c:426",
+  "set_draw_row": "gui_settings.c:312",
+  "set_draw_toast": "gui_settings.c:448",
+  "set_ensure_visible": "gui_settings.c:618",
+  "set_enter": "gui_settings.c:689",
+  "set_focus_move": "gui_settings.c:650",
+  "set_get": "gui_settings.c:166",
+  "set_mark_dirty": "gui_settings.c:561",
+  "set_next_focus": "gui_settings.c:635",
+  "set_on_enter": "gui_settings.c:795",
+  "set_on_exit": "gui_settings.c:807",
+  "set_on_key": "gui_settings.c:743",
+  "set_on_tick": "gui_settings.c:819",
+  "set_popup_key": "gui_settings.c:718",
+  "set_repaint": "gui_settings.c:459",
+  "set_row_height": "gui_settings.c:144",
+  "set_row_top": "gui_settings.c:134",
+  "set_row_visible": "gui_settings.c:158",
+  "set_save_pending": "gui_settings.c:566",
+  "set_step": "gui_settings.c:665",
+  "set_toast_show": "gui_settings.c:554",
+  "set_value_text": "gui_settings.c:279",
+  "snapshot_current": "OtaService.c:182",
+  "spi_init": "boot_flash.c:45",
+  "text_copy": "boot_selftest.c:23",
+  "text_width": "DpsGraph.c:287",
+  "trimmed_sum_stride": "APP/DmmCoreTask.c:992",
+  "u32_text": "boot_selftest.c:35",
+  "ui_mono": "ui_fonts.c:90",
+  "ui_progress": "boot_ota.c:56",
+  "ui_text": "ui_fonts.c:55",
+  "ui_title": "ui_fonts.c:62",
+  "utf8_next": "boot_font.c:133",
+  "value_to_y": "DpsGraph.c:278",
+  "ver_char": "boot_img.c:52",
+  "ver_feed": "boot_img.c:59",
+  "volt_digit_handler": "DpsCoreTask.c:832",
+  "voltage_to_dac": "PID.c:29",
+  "wait_ready": "boot_flash.c:89",
+  "wavegen_apply_bias": "wave_generator.c:157",
+  "wavegen_commit": "wave_generator.c:186",
+  "wavegen_stop_dma": "wave_generator.c:172",
+  "write_bootok": "OtaService.c:130",
+  "write_enable": "boot_flash.c:102",
+  "write_file": "boot_storage.c:22",
+  "write_req": "OtaService.c:157",
+  "yahei12x12": "font.c:597",
+  "yahei16x16": "font.c:473",
+  "yahei16x20": "font.c:52",
+  "yahei18x18": "font.c:227",
+  "yahei20x20": "font.c:258",
+  "yahei24x24": "font.c:645"
+ }
+}
