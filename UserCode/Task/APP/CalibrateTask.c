@@ -191,6 +191,9 @@ void Start_CalibrateTask(void *argument) {
 /* ========================== 任务进入/退出函数 ========================== */
 // 回到校准选择主页面，并重置状态
 void Calibrate_ReturnToMain(void) {
+    if (CAL_current_page == PAGE_DPS_CAL) {
+        DPS_Calibrate_Exit();
+    }
     CAL_current_page = PAGE_MAIN;
     CAL_previous_page = PAGE_AWG_CAL;
     CAL_main_page_cursor_current = Main_DPS;
@@ -201,6 +204,10 @@ void Calibrate_ReturnToMain(void) {
 
 // 挂起本任务
 void Suspend_CalibrateTask(void) {
+    /* 只有 DPS 校准会占用 ADC/DMA/PIDTask；其他校准不能误关 DPS 资源 */
+    if (CAL_current_page == PAGE_DPS_CAL) {
+        DPS_Calibrate_Exit();
+    }
     Suspend_IndevDetectTask();                  // 挂起输入检查任务
     osThreadSuspend(CalibrateTaskHandle);       // 挂起本任务线程
 }

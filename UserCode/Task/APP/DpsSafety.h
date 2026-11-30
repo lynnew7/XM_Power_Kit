@@ -16,9 +16,11 @@
   *
   * 硬阈值必须高于控制层 PID 的过压回退余量 max(0.2V, 5%)，否则正常回调就会被误切断。
  *
- * 下调设定电压后（硬件没有泄放电阻）电压只能靠负载或漏电慢慢回落，
+ * 下调设定电压后，输出电容只能靠负载/漏电（或 PD3 控制的 500Ω 泄放）回落，
  * 这段时间 OVP 走"参考电平跟随"：限值 = max(正常阈值, 过程最低电平 + 回升余量)，
  * 只禁止电压往上爬，不禁止它慢慢降下来；落回正常阈值内自动恢复目标判定。
+ * 但回落态最多持续 DPS_OVP_SETTLE_TIMEOUT_MS，超时后恢复目标判定，避免
+ * 轻载时 UI 已显示低压、端子却长时间保持高压而 OVP 不动作。
   ******************************************************************************
   */
 
@@ -38,22 +40,24 @@
 #define DPS_SCP_VOLTAGE_V       0.9f        /* 短路判据的电压门限（V） */
 #define DPS_SCP_DELAY_MS        300U        /* 短路持续时间 */
 
-#define DPS_ARM_MS              300U        /* 开输出/改设定后的静默期（OVP/OCP） */
+#define DPS_ARM_MS              300U        /* 开输出/首次进入时的静默期（OVP/OCP） */
 #define DPS_SCP_ARM_MS          800U        /* 短路保护静默期更长：容性负载上电充电 */
 #define DPS_OVP_SETTLE_RISE_ABS   0.5f      /* 回落态里允许的电压回升绝对量（V） */
 #define DPS_OVP_SETTLE_RISE_RATIO 0.05f     /* 回落态里允许的电压回升相对量（过程最低电平的 5%） */
+#define DPS_OVP_SETTLE_TIMEOUT_MS 2000U     /* 回落态最长持续时间，超时恢复目标判定 */
 
 /* ========================== 类型 ========================== */
 typedef enum {
     DPS_FAULT_NONE = 0,
     DPS_FAULT_OVP,
     DPS_FAULT_OCP,
-    DPS_FAULT_SCP
+    DPS_FAULT_SCP,
+    DPS_FAULT_HW                       /* DAC 写失败/残压未泄放等硬件异常，由 DpsCoreTask 置位 */
 } DpsFault_t;
 
 /* ========================== 接口 ========================== */
 void DpsSafety_Reset(void);                 /* 清故障锁存 + 进入静默期（开输出/进入 APP 时调用） */
-void DpsSafety_Disarm(void);                /* 关输出：清计时与目标快照，保留故障锁存 */
+void DpsSafety_Disarm(void);                /* 关输出：清计时/回落态/目标快照，保留故障锁存 */
 void DpsSafety_ClearFault(void);            /* 用户确认后清故障（等同于 Reset） */
 void DpsSafety_SetScanMode(bool on);        /* 诊断扫描期间彻底关闭三路保护（扫描结束后必须置 false） */
 
@@ -72,6 +76,6 @@ DpsFault_t DpsSafety_Update(float voltage, float current,
                             bool cc_mode, bool output_on);
 
 DpsFault_t DpsSafety_GetFault(void);        /* 读取锁存的故障码 */
-const char *DpsSafety_CodeText(DpsFault_t fault);   /* "OVP"/"OCP"/"SCP"/"---" */
+const char *DpsSafety_CodeText(DpsFault_t fault);   /* "OVP"/"OCP"/"SCP"/"HW"/"---" */
 
 #endif /* XM_POWER_KIT_DPS_SAFETY_H */

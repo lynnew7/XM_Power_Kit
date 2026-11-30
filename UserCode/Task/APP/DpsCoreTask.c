@@ -51,6 +51,11 @@
  */
 #define ENERGY_DT_HOUR_DEFAULT MS_TO_HOUR
 
+/* 输出安全关断参数：泄放后电压降到该值以下才断开香蕉头；超时则标记残压异常，
+   下次开输出前先做一次“上电前放电”，仍不安全就拒绝合闸。 */
+#define DPS_OUTPUT_SAFE_VOLTAGE          5.0f
+#define DPS_OUTPUT_DISCHARGE_TIMEOUT_MS  1500U
+
 /* ========================== 枚举类型定义 ========================== */
 /**
  * @brief APP页面枚举
@@ -185,6 +190,14 @@ volatile bool IsPowerOn = false;             // 电源使能：true-开启，fal
 
 static volatile uint8_t dps_fault_request = 0;          // PID 任务请求主任务执行保护关机（1=有待处理跳闸）
 static DpsFault_t       dps_fault_shown = DPS_FAULT_NONE;   // 当前正在显示的保护提示（NONE=没有）
+
+/* 校准开环模式：DPS 校准页直接写 DAC 时置位，PIDTask 只跑保护、不跑 PID/不写 DAC */
+volatile bool DpsCal_OpenLoop = false;
+
+/* ADC 回调里的四个 IIR 状态无法从外部直接访问，用请求标志在回调首拍清零 */
+static volatile uint8_t dps_filter_reset_request = 0;
+static bool             s_adc_initialized = false;
+static bool             dps_output_unsafe = false;     // 上次关机超时：输出端可能仍有残压
 
 volatile uint16_t dps_adc_raw_buf[128] = {0};  // ADC原始采样缓冲区（128个值，偶数列-电压，奇数列-电流）
 
@@ -411,8 +424,11 @@ void Start_PIDTask(void *argument);                         // PID运算子任�
 // 通用辅助函数
 static void digit_page_handler(KeyEventMsg_t msg, const DigitEditContext_t *ctx);   // 数位编辑通用处理
 static void apply_quick_set_by_index(uint8_t index);                                // 应用指定索引的快速设置参数
-static void Dps_TurnOutputOn(void);                                                 // 打开输出（含保护复位）
-static void Dps_TurnOutputOff(void);                                                // 关闭输出（手动关机与保护跳闸共用）
+static bool Dps_ResetOutputAndWriteDac(void);                                       // 复位控制环并写 DAC，返回是否成功
+static bool Dps_TurnOutputOn(void);                                                 // 打开输出（含保护复位），失败返回 false
+void Dps_TurnOutputOff(void);                                                       // 关闭输出（手动关机/保护跳闸/校准退出共用）
+static bool Dps_DischargeBeforeOn(void);                                            // 残压异常时先放电，安全才允许合闸
+static void DPS_ResetFilters(void);                                                 // 请求 ADC 回调清零四个 IIR 状态
 static void Dps_DrawProtectDialog(void);                                            // 保护提示框
 void DPS_Cal_CaptureStart(void);                                                     // 校准用：开始累加原始计数
 void DPS_Cal_CaptureStop(uint16_t *raw_v, uint16_t *raw_i, uint32_t *n);              // 校准用：停止累加并取均值
@@ -618,6 +634,15 @@ void CB_DPS_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
         static float filtered_current_pid = 0.0f;       // 滤波后的电流值_PID
         static float filtered_voltage_pid = 0.0f;       // 滤波后的电压值_PID
 
+        /* 重进 DPS APP 时清掉上一次运行留下的滤波状态，避免首屏显示旧电压/电流 */
+        if (dps_filter_reset_request != 0U) {
+            filtered_voltage     = 0.0f;
+            filtered_current     = 0.0f;
+            filtered_current_pid = 0.0f;
+            filtered_voltage_pid = 0.0f;
+            dps_filter_reset_request = 0U;
+        }
+
         // 一阶 IIR 滤波公式：Output = alpha * Input + (1 - alpha) * Output_Last
         filtered_voltage = filter_display_alpha * raw_voltage + (1.0f - filter_display_alpha) * filtered_voltage;
         filtered_current = filter_display_alpha * raw_current + (1.0f - filter_display_alpha) * filtered_current;
@@ -646,46 +671,123 @@ void CB_DPS_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc) {
  * @note  必须在打开输出级（DpsPower_ON）之前调用：
  *        控制环状态（尤其恒流模式下的 DAC）是上一次运行遗留的，直接沿用会在开机瞬间输出异常电压。
  */
-static void Dps_ResetOutputAndWriteDac(void) {
+static bool Dps_ResetOutputAndWriteDac(void) {
+    HAL_StatusTypeDef st = HAL_ERROR;
+
     PID_ResetOutput();
     // I2C3 上只有 DC 这颗 DAC，但 PID 任务会并发写同一条总线，必须用互斥锁串行化
     if (osMutexAcquire(IIC3_MutexHandle, osWaitForever) == osOK) {
-        MCP4725_WriteFast(&hmcp4725_DC, pid_controller.current_dac, MCP4725_MODE_NORMAL);
+        st = MCP4725_WriteFast(&hmcp4725_DC, pid_controller.current_dac, MCP4725_MODE_NORMAL);
         osMutexRelease(IIC3_MutexHandle);
     }
+    return (st == HAL_OK);
+}
+
+/* 请求 ADC 回调在下一拍清零四个 IIR 状态（同时清掉任务侧显示值） */
+static void DPS_ResetFilters(void) {
+    Voltage     = 0.0f;
+    Current     = 0.0f;
+    Current_PID = 0.0f;
+    Voltage_PID = 0.0f;
+    Power       = 0.0f;
+    dps_filter_reset_request = 1U;
 }
 
 /* ========================== 输出开关与保护提示 ========================== */
 
 /**
- * @brief  打开输出
- * @note   先清保护锁存并进入静默期，再把 DAC 写回目标电压位置，最后按顺序合闸
- * @retval 无
+ * @brief  残压异常时先做一次“上电前放电”
+ * @note   上次关机 1.5s 内没有降到安全电压时 dps_output_unsafe=true；
+ *         这里在功率级关闭的情况下接通泄放与香蕉头，等电压降下来再断开。
+ *         若仍有外部电压把端子顶住，返回 false，拒绝合闸。
+ * @retval true=安全，可以继续开输出；false=残压仍高
  */
-static void Dps_TurnOutputOn(void) {
-    IsPowerOn = true;
-    DpsSafety_Reset();                  // 清故障 + 重启防抖窗口（上电瞬间不算过压/过流）
-    Dps_ResetOutputAndWriteDac();       // 先把 DAC 写回目标电压位置，再打开输出级
+static bool Dps_DischargeBeforeOn(void) {
+    uint32_t start;
+
+    if (!dps_output_unsafe) return true;
+
+    DpsPower_OFF();
+    DpsRelease_ON();
+    DpsGnd_ON();
+    DpsDc_ON();
+
+    start = osKernelGetTickCount();
+    while ((uint32_t) (osKernelGetTickCount() - start) < DPS_OUTPUT_DISCHARGE_TIMEOUT_MS) {
+        if (Voltage_PID <= DPS_OUTPUT_SAFE_VOLTAGE) break;
+        osDelay(10);
+    }
+
+    DpsDc_OFF();
+    DpsGnd_OFF();
+    DpsRelease_OFF();
+
+    if (Voltage_PID <= DPS_OUTPUT_SAFE_VOLTAGE) {
+        dps_output_unsafe = false;
+        return true;
+    }
+    return false;
+}
+
+/**
+ * @brief  打开输出
+ * @note   先处理残压，再清保护锁存，写 DAC 并校验成功后才合闸。
+ *         任何一步失败都保持主电源关闭、泄放打开，绝不带着旧 DAC 上电。
+ * @retval true=已开输出；false=失败（DAC 写失败或残压未泄放）
+ */
+static bool Dps_TurnOutputOn(void) {
+    if (!Dps_DischargeBeforeOn()) return false;
+
+    IsPowerOn = false;                  // DAC 落位前 PIDTask 不得运行
+    DpsSafety_Reset();                  // 清故障 + 重启防抖窗口
+    if (!Dps_ResetOutputAndWriteDac()) {
+        DpsPower_OFF();
+        DpsRelease_ON();
+        DpsDc_OFF();
+        DpsGnd_OFF();
+        return false;
+    }
+
     DpsPower_ON();
     osDelay(10);
     DpsRelease_OFF();
     DpsGnd_ON();
     DpsDc_ON();
+    IsPowerOn = true;                   // 硬件合闸完成后再允许 PID/保护运行
+    return true;
 }
 
 /**
  * @brief  关闭输出（手动关机与保护跳闸共用同一套顺序）
- * @note   先切主电源，再等 80ms 泄放，最后断开 DC 与接地回路
+ * @note   保持 DC/GND 接通，让 500Ω 泄放把输出电容真正拉到安全电压，
+ *         而不是固定等 80ms 就断开；超时则标记残压异常，下次开输出前先放电。
  * @retval 无
  */
-static void Dps_TurnOutputOff(void) {
+void Dps_TurnOutputOff(void) {
+    uint32_t start;
+
     IsPowerOn = false;
     DpsSafety_Disarm();                 // 清防抖计时，保留故障锁存
     DpsPower_OFF();
     DpsRelease_ON();
-    osDelay(80);
+
+    start = osKernelGetTickCount();
+    while ((uint32_t) (osKernelGetTickCount() - start) < DPS_OUTPUT_DISCHARGE_TIMEOUT_MS) {
+        if (Voltage_PID <= DPS_OUTPUT_SAFE_VOLTAGE) break;
+        osDelay(10);
+    }
+
     DpsDc_OFF();
     DpsGnd_OFF();
+
+    if (Voltage_PID <= DPS_OUTPUT_SAFE_VOLTAGE) {
+        DpsRelease_OFF();               // 已到安全电压，关掉泄放，避免 0603 长期过载
+        dps_output_unsafe = false;
+    } else {
+        /* 端子被外部电压顶住或泄放回路异常：不再长时间烧 500Ω，标记后拒绝合闸 */
+        DpsRelease_OFF();
+        dps_output_unsafe = true;
+    }
 }
 
 /**
@@ -1235,7 +1337,13 @@ void dps_main_page_handler(KeyEventMsg_t msg) {
     // 长按SET：电源开关
     else if (msg.key == KEY_SET && msg.event == KEY_EVENT_LONG_PRESS) {
         if (!IsPowerOn) {
-            Dps_TurnOutputOn();             // 电源开启：更新UI + 硬件控制
+            if (!Dps_TurnOutputOn()) {      // DAC 写失败/残压未泄放：拒绝合闸
+                dps_fault_shown = DPS_FAULT_HW;
+                DrawDpsMainBasicElement();
+                Dps_DrawProtectDialog();
+                StartBeezer(800);
+                return;
+            }
             lcd_draw_round_rect(175, 177, 239, 200, 8, 0x9fec, 1);
             lcd_draw_string(193, 180, "ON", &JetBrainsMono14x18, 0x632c, 0x9fec, 2);
         } else {
@@ -1412,6 +1520,11 @@ void DPS_ADC_Init(void) {
     ADC_ChannelConfTypeDef sConfig = {0};           // ADC通道配置结构体初始化
     GPIO_InitTypeDef GPIO_InitStruct = {0};         // GPIO配置结构体初始化
 
+    /* 允许重复进入：校准页早退/重进时先释放上一次的 ADC/DMA，避免 HAL_BUSY */
+    if (s_adc_initialized) {
+        DPS_ADC_DeInit();
+    }
+
     // -------------------------- ADC1 基础配置 --------------------------
     hadc1.Instance = ADC1;                                              // 选择ADC1外设
     hadc1.Init.ClockPrescaler = ADC_CLOCK_SYNC_PCLK_DIV2;               // ADC时钟分频：PCLK/2（保证ADC时钟不超过最大允许值）
@@ -1471,6 +1584,7 @@ void DPS_ADC_Init(void) {
     }
 
     __HAL_LINKDMA(&hadc1, DMA_Handle, hdma_adc1);   // 关联ADC1和DMA句柄，使ADC触发DMA传输
+    s_adc_initialized = true;
 }
 
 /**
@@ -1479,6 +1593,8 @@ void DPS_ADC_Init(void) {
  * @retval 无
  */
 void DPS_ADC_DeInit(void) {
+    if (!s_adc_initialized) return;                     // 未初始化时 HAL 句柄可能无效，直接跳过
+
     HAL_ADC_Stop(&hadc1);                               // 停止ADC转换
     HAL_ADC_Stop_DMA(&hadc1);                           // 停止ADC DMA传输
     // 等待DMA传输完成（超时100ms），避免数据传输中断导致异常
@@ -1488,32 +1604,29 @@ void DPS_ADC_DeInit(void) {
     __HAL_RCC_ADC1_CLK_DISABLE();                               // 关闭ADC1时钟
     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_0 | GPIO_PIN_1);    // 释放ADC对应GPIO引脚
     HAL_DMA_DeInit(&hdma_adc1);                                 // DMA反初始化
+    s_adc_initialized = false;
 }
 
 /**
  * @brief  挂起DPS核心任务
  * @note   安全停止DPS系统运行，执行顺序：
- *         1. 关闭电源输出相关外设
- *         2. 反初始化ADC（释放资源）
- *         3. 挂起相关线程（PID任务、输入检测任务、核心任务）
+ *         1. 关闭电源输出并把输出电容泄放到安全电压
+ *         2. 挂起PID任务，避免它继续访问即将释放的ADC
+ *         3. 反初始化ADC（释放资源）
+ *         4. 挂起输入检测任务与核心任务
  * @retval 无
  */
 void Suspend_DpsCoreTask(void) {
-    DpsSafety_Disarm();     // 离开 APP：清保护计时（故障锁存一起清掉，下次进入重新开始）
-    // 关闭电源输出，确保硬件安全
-    DpsPower_OFF();         // 关闭主电源
-    DpsRelease_ON();        // 使能释放保护
-    osDelay(100);      // 等待泄放
-    DpsDc_OFF();            // 关闭DC输出
-    DpsGnd_OFF();           // 关闭接地回路
+    /* 统一走安全关机流程：置 IsPowerOn=false、泄放到安全电压、断 DC/GND。
+       故障锁存由 DpsSafety_Disarm 保留，下次 Resume 时 Reset 清掉。 */
+    Dps_TurnOutputOff();
 
+    /* 先挂 PIDTask，再反初始化 ADC，避免 PID 任务在 ADC 资源释放后继续跑 */
+    osThreadSuspend(PIDTaskHandle);
+    DPS_ADC_DeInit();
 
-    DPS_ADC_DeInit();       // 反初始化ADC，释放外设资源
-
-    // 挂起相关任务，停止业务逻辑
-    osThreadSuspend(PIDTaskHandle);         // 挂起PID运算任务
-    Suspend_IndevDetectTask();              // 挂起输入设备检测任务
-    osThreadSuspend(DpsCoreTaskHandle);     // 挂起DPS核心任务
+    Suspend_IndevDetectTask();
+    osThreadSuspend(DpsCoreTaskHandle);
 }
 
 /**
@@ -1527,9 +1640,11 @@ void Suspend_DpsCoreTask(void) {
  * @retval 无
  */
 void Resume_DpsCoreTask(void) {
-    // 初始化电源状态
+    // 初始化电源状态：主电源关、泄放开、香蕉头断开
     DpsPower_OFF();
     DpsRelease_ON();
+    DpsDc_OFF();
+    DpsGnd_OFF();
 
     // 重置UI和状态变量，恢复初始界面
     Voltage = 0;                            // 实时输出电压（单位：V）
@@ -1542,6 +1657,9 @@ void Resume_DpsCoreTask(void) {
     Time_update_time_count = 0;             // 时间更新计时（每10ms+1，100次=1s刷新）
     Fan_update_time_count = 0;              // 风扇占空比更新计时（每10ms+1，100次=1s刷新）
     IsPowerOn = false;                      // 电源开启状态（默认关闭）
+    PowerMode = false;                      // 重进 APP 默认 CV，避免沿用上次 CC 状态
+    PowerMode_last = false;
+    DPS_ResetFilters();                     // 清 ADC 回调里的四个 IIR 状态
 
     current_page = previous_page = PAGE_MAIN;                           // 恢复主界面
     main_page_cursor_current = main_page_cursor_past = Main_Voltage;    // 光标默认选中电压
@@ -1571,7 +1689,9 @@ void Resume_DpsCoreTask(void) {
     // 注册ADC转换完成回调函数，用于处理采集数据
     HAL_ADC_RegisterCallback(&hadc1, HAL_ADC_CONVERSION_COMPLETE_CB_ID, CB_DPS_ADC_ConvCpltCallback);
     // 启动ADC DMA采集（缓冲区长度128，环形模式）
-    HAL_ADC_Start_DMA(&hadc1, (uint32_t *) dps_adc_raw_buf, 128);
+    if (HAL_ADC_Start_DMA(&hadc1, (uint32_t *) dps_adc_raw_buf, 128) != HAL_OK) {
+        Error_Handler();
+    }
 
     AdcTim_OFF();
     __HAL_TIM_SET_PRESCALER(&htim8, 0);   // 设定更新频率64Khz
@@ -1616,6 +1736,12 @@ void Start_PIDTask(void *argument) {
                 DpsPower_OFF();
                 dps_fault_request = 1;
                 last_dac_valid = false;
+                osDelay(1);
+                continue;
+            }
+
+            /* 校准页开环写 DAC 时，PID 不能抢 I2C/改 DAC；但保护仍然运行 */
+            if (DpsCal_OpenLoop) {
                 osDelay(1);
                 continue;
             }
@@ -1777,7 +1903,15 @@ void dps_graph_handler(KeyEventMsg_t msg) {
     // 长按SET：电源开关
     else if (msg.key == KEY_SET && msg.event == KEY_EVENT_LONG_PRESS) {
         if (!IsPowerOn) {
-            Dps_TurnOutputOn();
+            if (!Dps_TurnOutputOn()) {
+                dps_fault_shown = DPS_FAULT_HW;
+                current_page = PAGE_MAIN;
+                previous_page = PAGE_MAIN;
+                DrawDpsMainBasicElement();
+                Dps_DrawProtectDialog();
+                StartBeezer(800);
+                return;
+            }
         } else {
             Dps_TurnOutputOff();
         }

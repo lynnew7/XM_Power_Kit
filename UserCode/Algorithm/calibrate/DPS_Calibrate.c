@@ -18,6 +18,7 @@
 // ============= 外部变量和函数声明 =============
 extern volatile uint16_t dps_adc_raw_buf[128];                          // ADC原始数据           DpsCoreTask.c
 extern volatile float Voltage;                                          // 输出电压值            DpsCoreTask.c
+extern volatile float Voltage_PID;                                      // PID用输出电压         DpsCoreTask.c
 extern volatile float Current_PID;                                      // 输出电流值            DpsCoreTask.c
 extern volatile float Current;                                          // 显示用输出电流        DpsCoreTask.c
 extern void DPS_Cal_CaptureStart(void);                                 // 开始累加原始计数      DpsCoreTask.c
@@ -25,6 +26,9 @@ extern void DPS_Cal_CaptureStop(uint16_t *raw_v, uint16_t *raw_i, uint32_t *n); 
 extern volatile bool IsPowerOn;                                         // 电源是否打开          DpsCoreTask.c
 extern void CB_DPS_ADC_ConvCpltCallback(ADC_HandleTypeDef *hadc);       // ADC转换完成回调函数    DpsCoreTask.c
 extern void DPS_ADC_Init(void);                                         // ADC初始化              DpsCoreTask.c
+extern void DPS_ADC_DeInit(void);                                       // ADC反初始化            DpsCoreTask.c
+extern void Dps_TurnOutputOff(void);                                    // 安全关机/泄放          DpsCoreTask.c
+extern volatile bool DpsCal_OpenLoop;                                   // 校准开环标志           DpsCoreTask.c
 
 // ============= 内部全局变量声明 =============
 static char DpsVoltageOriginalMsg[6] = {0};                         // 原点校准_电压原点值
@@ -126,12 +130,19 @@ static const DpsCal_Param_t DpsCal_Voltage_Param[9] = {
 // 数控电源校准 入口函数
 void DPS_Calibrate_Enter(void) {
     DrawDpsCalibratePage();     // 绘制主界面
-    
+
+    IsPowerOn = false;          // 先停 PID，避免带旧状态进入校准
+    DpsCal_OpenLoop = false;    // 校准页默认闭环（输出校准阶段才临时开环）
+    DpsSafety_Reset();          // 清故障锁存与静默期
     DpsPower_OFF();             // 关闭电源输出
     DpsRelease_ON();            // 开启泄放电阻
+    DpsDc_OFF();                // 断开香蕉头正极
+    DpsGnd_OFF();               // 断开香蕉头负极
     DPS_ADC_Init();             // 初始化ADC配置
     HAL_ADC_RegisterCallback(&hadc1, HAL_ADC_CONVERSION_COMPLETE_CB_ID, CB_DPS_ADC_ConvCpltCallback);   // 注册DMA回调
-    HAL_ADC_Start_DMA(&hadc1, (uint32_t *)dps_adc_raw_buf, 128);                                    // 启动ADC & DMA
+    if (HAL_ADC_Start_DMA(&hadc1, (uint32_t *)dps_adc_raw_buf, 128) != HAL_OK) {
+        Error_Handler();        // DMA 启动失败时不要继续用旧数据跑校准
+    }
     AdcTim_OFF();
     __HAL_TIM_SET_PRESCALER(&htim8, 149);   // 设定更新频率64Khz
     __HAL_TIM_SET_AUTORELOAD(&htim8, 14);
@@ -140,6 +151,18 @@ void DPS_Calibrate_Enter(void) {
     PID_Init();                                 // 初始化PID任务
     PID_InvalidateDacCache();                   // 校准期间直接写过 DAC，恢复前让 PID 强制重写
     osThreadResume(PIDTaskHandle);              // 恢复PID任务
+}
+
+void DPS_Calibrate_Exit(void) {
+    /* 离开 DPS 校准（包括长按回 Home 的早退）：统一关输出、停 PID、释放 ADC/DMA。
+       否则再次进入会重复 DPS_ADC_Init + HAL_ADC_Start_DMA，HAL 可能返回 BUSY。 */
+    IsPowerOn = false;
+    DpsCal_OpenLoop = false;
+    /* 复用 DPS 的安全关机：泄放到安全电压、超时标记残压异常，下次开输出前先放电 */
+    Dps_TurnOutputOff();
+
+    osThreadSuspend(PIDTaskHandle);
+    DPS_ADC_DeInit();
 }
 
 void DPS_Calibrate_Refresh(void) {
@@ -519,9 +542,27 @@ static void DpsCal_Origin_Current_Main_handler(KeyEventMsg_t msg) {
             lcd_draw_string(125, 52, "显示校准", &yahei16x16, 0xDEFB, 0x048A, 2);
             
             // 电源参数配置（PID 任务同时在跑，I2C3 总线必须加锁）
+            IsPowerOn = false;              // DAC 未写成功前不允许 PID 合闸
+            /* 这里要手动把 DAC 固定在 2800 测电流零点，必须让 PID 让出 DAC；
+               目标先放到 36V/10A，保护只作为兜底，不会因 5V 目标误跳 OVP。 */
+            DpsCal_OpenLoop = true;
+            SetTargetVoltage(36.0f);
+            SetTargetCurrent(10.0f);
+            DpsSafety_Reset();
+
+            HAL_StatusTypeDef dac_st = HAL_ERROR;
             if (osMutexAcquire(IIC3_MutexHandle, osWaitForever) == osOK) {
-                MCP4725_WriteFast(&hmcp4725_DC, 2800, MCP4725_MODE_NORMAL);
+                dac_st = MCP4725_WriteFast(&hmcp4725_DC, 2800, MCP4725_MODE_NORMAL);
                 osMutexRelease(IIC3_MutexHandle);
+            }
+            if (dac_st != HAL_OK) {
+                DpsCal_OpenLoop = false;
+                DpsPower_OFF();
+                DpsRelease_ON();
+                lcd_draw_round_rect(15,158,305,188,8,0x29a7,1);
+                lcd_draw_round_rect(15,158,305,188,8,0x632C,0);
+                lcd_draw_string(25,165,"DAC 写入失败，检查 I2C3", &yahei16x16,0xF800,0x29a7,1);
+                return;
             }
             IsPowerOn = true;               // 开启PID运算
             DpsPower_ON();                  // 开启PID输出
@@ -591,6 +632,9 @@ static void DpsCal_Display_Voltage_Main_handler(KeyEventMsg_t msg) {
             lcd_draw_round_rect(15,158,305,188,8,0x632C,0);
             lcd_draw_string(25,165,"输出1.5V，请接负载。可不调", &yahei16x16,0xdf3c,0x29a7,1);
             
+            /* 电流显示校准要让 PID 真正把输出调到 1.5V；
+               原点校准阶段手动固定过 DAC，这里必须回到闭环。 */
+            DpsCal_OpenLoop = false;
             SetTargetVoltage(1.5f);        // 将输出电压设置成 1.5V
             
             StartBeezer(0);
@@ -699,6 +743,19 @@ static void DpsCal_Display_Current_Edit_handler(KeyEventMsg_t msg) {
     lcd_draw_string(110,207,DpsCurrentDisplayMsg, &yahei18x18,0xFFFF,0x18c6,0);
 }
 
+// 输出校准失败：立即断电、禁止保存、恢复输入检测
+static void DpsCal_Output_Abort(const char *msg) {
+    IsPowerOn = false;
+    DpsCal_OpenLoop = false;
+    /* 复用 DPS 的安全关机：泄放到安全电压、超时标记残压异常，下次开输出前先放电 */
+    Dps_TurnOutputOff();
+    mode = 0;                       // 失败不允许再按一次保存旧系数
+    lcd_draw_round_rect(15,158,305,188,8,0x29a7,1);
+    lcd_draw_round_rect(15,158,305,188,8,0x632C,0);
+    lcd_draw_string(25,165,msg, &yahei16x16,0xF800,0x29a7,1);
+    Resume_IndevDetectTask();
+}
+
 // 输出校准 主界面
 static void DpsCal_Output_Main_handler(KeyEventMsg_t msg) {
     if ((msg.key == KEY_SET || msg.key == KEY_ENCODER) && msg.event == KEY_EVENT_CLICK) {
@@ -712,18 +769,43 @@ static void DpsCal_Output_Main_handler(KeyEventMsg_t msg) {
             osDelay(2000);
 
             // --- 校准循环开始 ---
+            /* 开环写 DAC 时 PID 不参与，但保留 DpsSafety 的 OVP/OCP 兜底。
+               目标设为最大 36V/10A，超限才动作，避免校准过程中被正常调节误跳。 */
+            DpsCal_OpenLoop = true;
+            IsPowerOn = false;
+            DpsPower_OFF();
+            DpsRelease_ON();
+            DpsDc_OFF();
+            DpsGnd_OFF();
+            SetTargetVoltage(36.0f);
+            SetTargetCurrent(10.0f);
+            DpsSafety_Reset();
+            /* 合闸前确认残压已经降下来，避免把端子残压并到刚建立的 VOUT 上 */
+            if (Voltage_PID > 5.0f) {
+                DpsCal_Output_Abort("输出残压过高，请放电后重试");
+                return;
+            }
+            DpsGnd_ON();
+            DpsDc_ON();
+
             for (uint8_t cal_idx = 0; cal_idx < 9; cal_idx++) {
                 // 更新屏幕显示
                 lcd_draw_round_rect(15,158,305,188,8,0x29a7,1);
                 lcd_draw_round_rect(15,158,305,188,8,0x632C,0);
                 lcd_draw_string(25, 165, DpsCal_Voltage_Param[cal_idx].message, &yahei16x16, 0xdf3c, 0x29a7, 1);
                 // 设置 DAC 输出值（PID 任务同时在跑，I2C3 总线必须加锁）
+                HAL_StatusTypeDef dac_st = HAL_ERROR;
                 if (osMutexAcquire(IIC3_MutexHandle, osWaitForever) == osOK) {
-                    MCP4725_WriteFast(&hmcp4725_DC, DpsCal_Voltage_Param[cal_idx].dac_value, MCP4725_MODE_NORMAL);
+                    dac_st = MCP4725_WriteFast(&hmcp4725_DC, DpsCal_Voltage_Param[cal_idx].dac_value, MCP4725_MODE_NORMAL);
                     osMutexRelease(IIC3_MutexHandle);
+                }
+                if (dac_st != HAL_OK) {
+                    DpsCal_Output_Abort("DAC 写入失败，检查 I2C3");
+                    return;
                 }
                 // 仅在第一个校准点开启电源
                 if (cal_idx == 0) {
+                    IsPowerOn = true;
                     DpsPower_ON();
                     DpsRelease_OFF();
                 }
@@ -731,6 +813,10 @@ static void DpsCal_Output_Main_handler(KeyEventMsg_t msg) {
                 for (uint8_t i = 0; i < 25; i++) {
                     Refresh_DpsCal_Origin_Voltage();
                     osDelay(200);
+                    if (DpsSafety_GetFault() != DPS_FAULT_NONE) {
+                        DpsCal_Output_Abort("保护触发，校准中止");
+                        return;
+                    }
                 }
                 // 保存校准数据 (DAC设定值 & 实际采样值)
                 DpsCal_OutputCal_Data[cal_idx * 2]     = (float)DpsCal_Voltage_Param[cal_idx].dac_value;
@@ -738,8 +824,12 @@ static void DpsCal_Output_Main_handler(KeyEventMsg_t msg) {
             }
             // --- 校准循环结束 ---
 
+            /* 先关输出但保留 ADC/PID 运行：失败后可原地重试。
+               开环标志仍为 true，PID 不会改写最后一点 DAC；
+               真正挂起 PID/释放 ADC 由退出校准页时的 DPS_Calibrate_Exit() 完成。 */
+            Dps_TurnOutputOff();
+            DpsCal_OpenLoop = false;
             osDelay(1000);
-            Suspend_DpsCoreTask();
             lcd_draw_string(58,90,"+0.000", &DIN_Medium32x48,0xeb0c,0x0000,2);
 
             lcd_draw_round_rect(15,158,305,188,8,0x29a7,1);
@@ -758,14 +848,15 @@ static void DpsCal_Output_Main_handler(KeyEventMsg_t msg) {
                 lcd_draw_string(25,165,"校准成功，参数已保存！", &yahei16x16,0xdf3c,0x29a7,1);
                 UserParam.DPS_Voltage_DAC_Coefficient = DPS_Voltage_DAC_Coefficient;
                 UserParam.DPS_Voltage_DAC_Constant = DPS_Voltage_DAC_Constant;
+                mode = 1;               // 只有成功才允许下一次按键保存
             } else {
                 char fail_msg[32];
                 DpsCal_FormatFailMsg(fit_flags, fit_r2, fail_msg, sizeof fail_msg);
                 lcd_draw_round_rect(15,158,305,188,8,0x29a7,1);
                 lcd_draw_round_rect(15,158,305,188,8,0x632C,0);
                 lcd_draw_string(25,165, fail_msg, &yahei16x16,0xF800,0x29a7,1);
+                mode = 0;               // 失败禁止保存旧系数
             }
-            mode = 1;
             Resume_IndevDetectTask();
         }
         else if (mode == 1) {

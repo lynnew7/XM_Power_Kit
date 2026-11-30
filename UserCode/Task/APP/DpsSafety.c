@@ -36,8 +36,9 @@ static uint32_t s_scp_since;
 
 /* 参考电平跟随：下调设定电压后输出靠负载/漏电慢慢回落，
    这期间只允许电压保持在"过程最低电平"附近，不允许再往上爬。 */
-static bool  s_settling;
-static float s_v_trough;                        /* 进入回落态以来的最低实测电压 */
+static bool     s_settling;
+static float    s_v_trough;                     /* 进入回落态以来的最低实测电压 */
+static uint32_t s_settling_since;               /* 本轮回落态开始时刻（超时保护用） */
 
 static bool  s_scan_mode;                       /* 诊断扫描期间彻底关闭保护 */
 
@@ -91,6 +92,7 @@ void DpsSafety_SetScanMode(bool on)
     if (on) {                       /* 扫描期间不判任何保护，也不能残留计时 */
         counters_clear();
         s_settling = false;
+        s_settling_since = 0U;
     }
 }
 
@@ -98,6 +100,7 @@ void DpsSafety_Disarm(void)
 {
     counters_clear();
     s_settling = false;
+    s_settling_since = 0U;
     s_has_last = false;             /* 下次开输出重新取目标快照并进入静默期 */
 }
 
@@ -108,6 +111,7 @@ void DpsSafety_Reset(void)
     s_fault    = DPS_FAULT_NONE;
     s_has_last = false;
     s_settling = false;
+    s_settling_since = 0U;
     rearm(now);
 }
 
@@ -127,6 +131,7 @@ const char *DpsSafety_CodeText(DpsFault_t fault)
         case DPS_FAULT_OVP: return "OVP";
         case DPS_FAULT_OCP: return "OCP";
         case DPS_FAULT_SCP: return "SCP";
+        case DPS_FAULT_HW:  return "HW";
         default:            return "---";
     }
 }
@@ -157,21 +162,20 @@ DpsFault_t DpsSafety_Update(float voltage, float current,
     normal_margin = margin_of(target_voltage, DPS_OVP_RATIO_MARGIN, DPS_OVP_ABS_MARGIN);
     normal_limit  = target_voltage + normal_margin;
 
-    /* 目标值被改动：重新进入静默期，防止"把电压调低"被当成过压 */
-    if ((!s_has_last) ||
-        (fabsf(target_voltage - s_last_target_v) > 0.05f) ||
-        (fabsf(target_current - s_last_target_c) > 0.02f)) {
-        /* 只有"新目标低于当前实测电压"才需要回落态：输出电容没有泄放电阻，
-           轻载/空载下电压只能靠漏电慢慢掉，这期间物理上做不到立即到达目标。
+    /* 首次进入（刚开输出）：取目标快照并启动静默期。
+       目标值后续变化只更新快照/回落态，不再 rearm——
+       否则用户连续转编码器时 OCP/SCP 计时会被无限清零，保护形同虚设。 */
+    if (!s_has_last) {
+        /* 只有"新目标低于当前实测电压"才需要回落态：
+           轻载/空载下输出电容只能靠漏电或泄放慢慢掉，物理上做不到立即到达目标。
            抬升设定时电压就在目标以下，不进入回落态。 */
         if (voltage > normal_limit) {
-            if (!s_settling) {
-                s_settling  = true;
-                s_v_trough  = voltage;      /* 以进入时的电平为基准 */
-            }
-            /* 已在回落态里再次下调：不抬高基准，继续跟随已有的最低电平 */
+            s_settling       = true;
+            s_v_trough       = voltage;     /* 以进入时的电平为基准 */
+            s_settling_since = now;
         } else {
-            s_settling = false;
+            s_settling       = false;
+            s_settling_since = 0U;
         }
 
         s_has_last      = true;
@@ -179,6 +183,28 @@ DpsFault_t DpsSafety_Update(float voltage, float current,
         s_last_target_c = target_current;
         rearm(now);
         return DPS_FAULT_NONE;
+    }
+
+    if ((fabsf(target_voltage - s_last_target_v) > 0.05f) ||
+        (fabsf(target_current - s_last_target_c) > 0.02f)) {
+        /* 改目标：只更新快照与回落态，不清 OVP/OCP/SCP 计时，也不重置静默期。
+           若新目标低于当前实测电压，进入/保持回落态；否则立即恢复正常判定。 */
+        if (voltage > normal_limit) {
+            if (!s_settling) {
+                s_settling       = true;
+                s_v_trough       = voltage;
+                s_settling_since = now;
+            }
+            /* 已在回落态里再次下调：不抬高基准，也不重置超时起点 */
+        } else {
+            s_settling       = false;
+            s_settling_since = 0U;
+        }
+
+        s_has_last      = true;
+        s_last_target_v = target_voltage;
+        s_last_target_c = target_current;
+        /* 注意：这里故意不 return，让本拍继续走 OVP/OCP/SCP 判定。 */
     }
 
     if ((int32_t) (now - s_arm_tick) < 0) {  /* 刚开输出：DAC 落位、输出电容充电过程中不判 */
@@ -192,7 +218,13 @@ DpsFault_t DpsSafety_Update(float voltage, float current,
         }
         /* 落回正常阈值以内（留一半余量的缓冲）就退出回落态，恢复以目标为基准 */
         if (voltage <= (target_voltage + normal_margin * 0.5f)) {
-            s_settling = false;
+            s_settling       = false;
+            s_settling_since = 0U;
+        } else if ((uint32_t) (now - s_settling_since) >= DPS_OVP_SETTLE_TIMEOUT_MS) {
+            /* 超时仍没有回落：不再抬高 OVP 限值，让正常 OVP 在 30ms 内动作。
+               典型场景是轻载 30V→5V，输出电容只靠 99k 分压放电，需几十秒。 */
+            s_settling       = false;
+            s_settling_since = 0U;
         }
     }
 
